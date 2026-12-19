@@ -14,7 +14,7 @@ const urlsToCache = [
   './load.html',
   './cheats.html',
   './img/ruble.png',
-  './favicon.ico'
+  './favicon.ico',
   './favicon.png'
 ];
 
