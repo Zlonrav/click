@@ -131,7 +131,7 @@ function initChitsUI() {
 // ================= УПРАВЛЕНИЕ ПРОФИЛЯМИ =================
 function renderCheatProfiles() {
   const listEl = document.getElementById('cheat-profiles-list');
-  const db = JSON.parse(localStorage.getItem('eng_db'));
+  const db = JSON.parse(localStorage.getItem('click_'));
   if (!db || !db.profiles || Object.keys(db.profiles).length === 0) {
     listEl.innerHTML = '<span style="color: #aaa;">Нет созданных профилей.</span>';
     return;
@@ -148,21 +148,20 @@ function renderCheatProfiles() {
 
 function deleteCheatProfile(name) {
   if (!confirm(`Удалить профиль "${name}"? Весь прогресс сгорит!`)) return;
-  const db = JSON.parse(localStorage.getItem('eng_db'));
+  const db = JSON.parse(localStorage.getItem('click_'));
   if (db && db.profiles && db.profiles[name]) {
     delete db.profiles[name];
     if (db.lastActive === name) db.lastActive = null;
-    localStorage.setItem('eng_db', JSON.stringify(db));
+    localStorage.setItem('click_', JSON.stringify(db));
     renderCheatProfiles();
     renderEditProfiles();
     renderStarsUsers(); 
   }
 }
 
-// ================= РЕДАКТИРОВАНИЕ ПРОФИЛЯ =================
 function renderEditProfiles() {
   const select = document.getElementById('edit-profile-select');
-  const db = JSON.parse(localStorage.getItem('eng_db'));
+  const db = JSON.parse(localStorage.getItem('click_'));
   select.innerHTML = '<option value="">-- Выберите игрока --</option>';
   if (!db || !db.profiles) return;
   for (const name in db.profiles) {
@@ -182,7 +181,7 @@ function loadProfileForEdit() {
     document.getElementById('edit-new-pin').value = '';
     return;
   }
-  const db = JSON.parse(localStorage.getItem('eng_db'));
+  const db = JSON.parse(localStorage.getItem('click_'));
   if (db && db.profiles && db.profiles[name]) {
     document.getElementById('edit-new-name').value = name;
     document.getElementById('edit-new-pin').value = db.profiles[name].pin || '';
@@ -198,7 +197,7 @@ function saveProfileChanges() {
   if (!newName) { alert("Имя не может быть пустым!"); return; }
   if (newPin.length !== 4 || isNaN(newPin)) { alert("ПИН-код должен быть из 4 цифр!"); return; }
 
-  let db = JSON.parse(localStorage.getItem('eng_db'));
+  let db = JSON.parse(localStorage.getItem('click_'));
   if (newName !== oldName && db.profiles[newName]) {
     alert(`Ошибка! Игрок с именем "${newName}" уже существует.`); return;
   }
@@ -215,7 +214,7 @@ function saveProfileChanges() {
     db.profiles[oldName] = profileData;
   }
 
-  localStorage.setItem('eng_db', JSON.stringify(db));
+  localStorage.setItem('click_', JSON.stringify(db));
   alert(`✅ Данные обновлены!\nНовое имя: ${newName}\nНовый ПИН: ${newPin}`);
   renderCheatProfiles();
   renderEditProfiles();
@@ -227,7 +226,7 @@ function addCheatStars() {
   const name = document.getElementById('stars-user-select').value;
   if (!name) { alert("Сначала выберите игрока в списке!"); return; }
 
-  let db = JSON.parse(localStorage.getItem('eng_db'));
+  let db = JSON.parse(localStorage.getItem('click_'));
   if (!db.profiles[name]) return;
 
   const amount = parseInt(document.getElementById('stars-amount').value);
@@ -245,7 +244,7 @@ function addCheatStars() {
       profile.capBannerShownDate = null; 
   }
   
-  localStorage.setItem('eng_db', JSON.stringify(db));
+  localStorage.setItem('click_', JSON.stringify(db));
   alert(`✅ Игроку "${name}" начислено ${amount} ⭐`);
 }
 
@@ -253,7 +252,7 @@ function removeCheatStars() {
   const name = document.getElementById('stars-user-select').value;
   if (!name) { alert("Сначала выберите игрока в списке!"); return; }
 
-  let db = JSON.parse(localStorage.getItem('eng_db'));
+  let db = JSON.parse(localStorage.getItem('click_'));
   if (!db.profiles[name]) return;
 
   const amount = parseInt(document.getElementById('stars-amount').value);
@@ -264,19 +263,19 @@ function removeCheatStars() {
   profile.totalStarsEarned = Math.max(0, (profile.totalStarsEarned || 0) - amount);
   profile.dailyEarned = Math.max(0, (profile.dailyEarned || 0) - amount);
   
-  localStorage.setItem('eng_db', JSON.stringify(db));
+  localStorage.setItem('click_', JSON.stringify(db));
   alert(`✅ У игрока "${name}" снято ${amount} ⭐`);
 }
 
 // ================= ОСТАЛЬНЫЕ ЧИТЫ =================
 function getState() {
-  const db = JSON.parse(localStorage.getItem('eng_db'));
+  const db = JSON.parse(localStorage.getItem('click_'));
   if (!db || !db.lastActive) { alert("Сначала зайди в профиль в игре!"); return null; }
   return { db: db, profile: db.profiles[db.lastActive] };
 }
 
 function saveState(db) {
-  localStorage.setItem('eng_db', JSON.stringify(db));
+  localStorage.setItem('click_', JSON.stringify(db));
   alert("Готово! Можешь возвращаться в игру.");
 }
 
@@ -296,7 +295,14 @@ function resetRanks() {
 
 function hardReset() {
   if (!confirm("ВНИМАНИЕ! Это удалит ВСЕХ игроков и весь прогресс. Вы уверены?")) return;
-  localStorage.removeItem('eng_db');
+  localStorage.removeItem('click_');
+  sessionStorage.clear();
+  location.href = 'index.html';
+}
+// ================= НАЧИСЛЕНИЕ И СНЯТИЕ ЗВЁЗД =================
+function renderStarsUsers() {
+  const select = document.getElementById('stars-user-select');
+  const db = JSON.parse(localStorage.getItem('click_'));
   sessionStorage.clear();
   location.href = 'index.html';
 }
