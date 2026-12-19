@@ -1,0 +1,54 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Тень под кнопкой -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <!-- Внешний металлический ободок -->
+    <linearGradient id="rimOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3f5f8"/>
+      <stop offset="50%" stop-color="#c6ccd4"/>
+      <stop offset="100%" stop-color="#8b939e"/>
+    </linearGradient>
+    <!-- Внутренний скос ободка -->
+    <linearGradient id="rimInner" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#e8ecf0"/>
+      <stop offset="100%" stop-color="#9aa2ad"/>
+    </linearGradient>
+    <!-- Основной оранжевый градиент -->
+    <linearGradient id="orangeBody" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffb838"/>
+      <stop offset="50%" stop-color="#ff7a00"/>
+      <stop offset="100%" stop-color="#ff9900"/>
+    </linearGradient>
+    <!-- Глубокое нижнее свечение -->
+    <radialGradient id="orangeGlow" cx="65%" cy="75%" r="65%">
+      <stop offset="0%" stop-color="#ffbe2e" stop-opacity="0.7"/>
+      <stop offset="60%" stop-color="#f26500" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#d94e00" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Верхний стеклянный блик -->
+    <linearGradient id="glossHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+    <clipPath id="innerClip">
+      <circle cx="256" cy="252" r="212"/>
+    </clipPath>
+  </defs>
+
+  <!-- Металлический корпус -->
+  <circle cx="256" cy="252" r="240" fill="url(#rimOuter)" stroke="#7c8490" stroke-width="4" filter="url(#dropShadow)"/>
+  <circle cx="256" cy="252" r="222" fill="url(#rimInner)"/>
+
+  <!-- Внутренняя оранжевая сфера -->
+  <g clip-path="url(#innerClip)">
+    <circle cx="256" cy="252" r="212" fill="url(#orangeBody)"/>
+    <circle cx="256" cy="252" r="212" fill="url(#orangeGlow)"/>
+    <!-- Стеклянный блик сверху -->
+    <path d="M 20,40 H 492 V 230 Q 256,155 20,285 Z" fill="url(#glossHighlight)"/>
+  </g>
+
+  <!-- Тонкая внутренняя обводка -->
+  <circle cx="256" cy="252" r="212" fill="none" stroke="#c96000" stroke-width="3" opacity="0.5"/>
+</svg>
