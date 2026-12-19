@@ -1,4 +1,4 @@
-const CACHE_NAME = 'Click-0008';
+const CACHE_NAME = 'Click-0009';
 const urlsToCache = [
   './',
   './index.html',
