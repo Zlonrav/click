@@ -59,7 +59,7 @@
         alert("❌ Неверный ПИН-код! Доступ запрещен."); return;
       }
 
-      let db = JSON.parse(localStorage.getItem('eng_db')) || { profiles: {}, lastActive: null };
+      let db = JSON.parse(localStorage.getItem('click_')) || { profiles: {}, lastActive: null };
 
       if (db.profiles[importName]) {
         if (!confirm(`Профиль "${importName}" уже существует.\n\nПерезаписать его текущий прогресс данными из кода?`)) return;
@@ -71,7 +71,7 @@
 
       db.profiles[importName] = importData;
       db.lastActive = importName;
-      localStorage.setItem('eng_db', JSON.stringify(db));
+      localStorage.setItem('click_', JSON.stringify(db));
       
       alert(`✅ Прогресс игрока "${importName}" успешно загружен! Сейчас вы вернетесь на главную.`);
       location.href = 'index.html';
