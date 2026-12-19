@@ -1,20 +1,20 @@
 {
-  "name": "Англоман",
-  "short_name": "Англоман",
+  "name": "Click",
+  "short_name": "Click",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f0f4f8",
   "theme_color": "#1f4e9c",
-  "description": "Тренажер английских слов",
+  "description": "Click money",
   "icons": [
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGYxNzJhIi8+PGVsbGlwc2UgY3g9Ijk2IiBjeT0iOTYiIHJ4PSI3NSIgcnk9IjI1IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDk2IDk2KSIvPjxwYXRoIGQ9Ik05NiAzMCBMMTQ1IDE1MCBMMTE1IDE1MCBMMTA1IDEyMCBMODcgMTIwIEw3NyAxNTAgTDQ3IDE1MCBaIiBmaWxsPSIjZmJiZjI0Ii8+PGNpcmNsZSBjeD0iNDUiIGN5PSI0NSIgcj0iNSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjUwIiByPSI4IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTQwIiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSIxMzAiIHI9IjYiIGZpbGw9IiNmYmJmMjQiLz48L3N2Zz4=",
+      "src": "/favicon",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGYxNzJhIi8+PGVsbGlwc2UgY3g9Ijk2IiBjeT0iOTYiIHJ4PSI3NSIgcnk9IjI1IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDk2IDk2KSIvPjxwYXRoIGQ9Ik05NiAzMCBMMTQ1IDE1MCBMMTE1IDE1MCBMMTA1IDEyMCBMODcgMTIwIEw3NyAxNTAgTDQ3IDE1MCBaIiBmaWxsPSIjZmJiZjI0Ii8+PGNpcmNsZSBjeD0iNDUiIGN5PSI0NSIgcj0iNSIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjUwIiByPSI4IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTQwIiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSIxMzAiIHI9IjYiIGZpbGw9IiNmYmJmMjQiLz48L3N2Zz4=",
+      "src": "/favicon.png",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
