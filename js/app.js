@@ -1,9 +1,9 @@
 // ================= БАЗА ДАННЫХ ПРОФИЛЕЙ =================
-let db = JSON.parse(localStorage.getItem('eng_db')) || { profiles: {}, lastActive: null };
+let db = JSON.parse(localStorage.getItem('click_')) || { profiles: {}, lastActive: null };
 let state = {};
 
 function saveDb() {
-  localStorage.setItem('eng_db', JSON.stringify(db));
+  localStorage.setItem('click_', JSON.stringify(db));
 }
 
 function saveState() {
@@ -13,50 +13,6 @@ function saveState() {
     saveDb();
   }
   updateUI();
-}
-
-function migrateOldData() {
-  if (Object.keys(db.profiles).length === 0 && localStorage.getItem('eng_petName')) {
-    let oldProfile = {
-      petName: localStorage.getItem('eng_petName') || 'Игрок',
-      pin: '0000',
-      stars: parseInt(localStorage.getItem('eng_stars') || '0'),
-      streak: parseInt(localStorage.getItem('eng_streak') || '0'),
-      lastDate: localStorage.getItem('eng_lastDate') || '',
-      dailyCount: parseInt(localStorage.getItem('eng_dailyCount') || '0'),
-      learned: JSON.parse(localStorage.getItem('eng_learned') || '[]'),
-      listenCounts: JSON.parse(localStorage.getItem('eng_listenCounts') || '{}'),
-      achievements: JSON.parse(localStorage.getItem('eng_achievements') || '[]')
-    };
-    db.profiles[oldProfile.petName] = oldProfile;
-    db.lastActive = oldProfile.petName;
-    saveDb();
-  }
-}
-
-function ensureStateDefaults() {
-  if (state.totalStarsEarned === undefined) state.totalStarsEarned = state.stars || 0;
-  if (state.coins === undefined) state.coins = 0;
-  if (state.totalPaidRubles === undefined) state.totalPaidRubles = 0;
-  if (state.dailyEarned === undefined) state.dailyEarned = 0;
-  if (!state.dailyEarnedDate) state.dailyEarnedDate = new Date().toDateString();
-  if (!state.cycleStartDate) state.cycleStartDate = getMondayOfWeek(new Date()).toISOString();
-  if (state.lastExchangeDate === undefined) state.lastExchangeDate = null;
-  if (!state.streakCountedDate && state.lastDate) state.streakCountedDate = state.lastDate;
-  if (!state.achievements) state.achievements = [];
-  if (!state.learned) state.learned = [];
-  if (!state.listenCounts) state.listenCounts = {};
-  saveState();
-}
-
-function resetDailyIfNeeded() {
-  const today = new Date().toDateString();
-  if (state.dailyEarnedDate !== today) {
-    state.dailyEarnedDate = today;
-    state.dailyEarned = 0;
-    state.capBannerShownDate = null;
-    saveState();
-  }
 }
 
 // ================= ЛОГИКА УРОВНЕЙ =================
@@ -521,7 +477,6 @@ function logout() {
 
 // ================= ИНИЦИАЛИЗАЦИЯ =================
 window.onload = () => {
-  migrateOldData();
   checkStreakReset();
   renderAuthScreen();
 };
