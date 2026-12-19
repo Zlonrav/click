@@ -15,6 +15,7 @@ const urlsToCache = [
   './cheats.html',
   './img/ruble.png',
   './favicon.ico'
+  './favicon.png'
 ];
 
 // Установка: скачиваем и кэшируем все файлы
