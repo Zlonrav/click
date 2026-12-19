@@ -28,7 +28,17 @@ function ensureStateDefaults() {
   saveState();
 }
 
+function resetDailyIfNeeded() {
+  const today = new Date().toDateString();
+  if (state.dailyEarnedDate !== today) {
+    state.dailyEarned = 0;
+    state.dailyEarnedDate = today;
+    saveState();
+  }
+}
+
 // ================= ЛОГИКА УРОВНЕЙ =================
+
 const levelList = [
   { name: "Малыш", stars: 0 }, { name: "Новичок", stars: 1000 }, { name: "Ученик", stars: 2500 },
   { name: "Читатель", stars: 5000 }, { name: "Искатель", stars: 8000 }, { name: "Знаток", stars: 12000 },
@@ -205,7 +215,7 @@ function addStars(amount) {
   const actualAmount = Math.min(amount, dailyCap - dailyEarned);
   state.dailyEarned = dailyEarned + actualAmount;
   state.totalStarsEarned = (state.totalStarsEarned || 0) + actualAmount;
-  state.stars = Math.min(6000, (state.stars || 0) + actualAmount);
+  state.stars = Math.min(60000, (state.stars || 0) + actualAmount);
 
   checkDailyProgress();
   saveState();
