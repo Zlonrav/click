@@ -15,6 +15,19 @@ function saveState() {
   updateUI();
 }
 
+function ensureStateDefaults() {
+  if (state.totalStarsEarned === undefined) state.totalStarsEarned = state.stars || 0;
+  if (state.coins === undefined) state.coins = 0;
+  if (state.totalPaidRubles === undefined) state.totalPaidRubles = 0;
+  if (state.dailyEarned === undefined) state.dailyEarned = 0;
+  if (!state.dailyEarnedDate) state.dailyEarnedDate = new Date().toDateString();
+  if (!state.cycleStartDate) state.cycleStartDate = getMondayOfWeek(new Date()).toISOString();
+  if (state.lastExchangeDate === undefined) state.lastExchangeDate = null;
+  if (!state.streakCountedDate && state.lastDate) state.streakCountedDate = state.lastDate;
+  if (!state.achievements) state.achievements = [];
+  saveState();
+}
+
 // ================= ЛОГИКА УРОВНЕЙ =================
 const levelList = [
   { name: "Малыш", stars: 0 }, { name: "Новичок", stars: 1000 }, { name: "Ученик", stars: 2500 },
