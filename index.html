@@ -1,0 +1,180 @@
+<!DOCTYPE html> <!-- 156 --> <!-- Американский английский --> <!-- Пульсары (деньги для обмена) --> 
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f4e9c">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<title>Click</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div id="toast-top-container" class="toast-container"></div>
+<div id="toast-bottom-container" class="toast-container"></div>
+  
+<!-- Верхняя панель -->
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:15px;">
+    <button onclick="goHome()" style="background:none; border:none; font-size:24px; cursor:pointer;">🏠</button>
+    <div class="top-stats">
+      <div class="stat-item">⭐ <span id="ui-stars">0</span></div>
+      <div class="stat-item">🔥 <span id="ui-streak">0</span></div>
+    </div>
+  </div>
+  
+  <div style="display: flex; gap: 15px; align-items: center;">
+    <!-- МАЛЕНЬКАЯ АВАТАРКА В ШАПКЕ -->
+    <div id="top-bar-avatar" onclick="openPetInfoModal()" style="font-size: 24px; cursor: pointer; line-height: 1;" title="Профиль">🐲</div>
+    <!-- Кнопка достижений -->
+    <button onclick="openAchievements()" style="background:none; border:none; font-size:24px; cursor:pointer;" title="Достижения">🏆</button>
+    <!-- Кнопка смены игрока -->
+    <button onclick="logout()" style="background:none; border:none; font-size:24px; cursor:pointer;" title="Сменить игрока">👥</button>
+  </div>
+  
+</div>
+
+<div id="cycle-warning-banner" style="display:none;">⚠️ Последнее воскресенье цикла! Обменяй звёзды до 23:59, иначе они сгорят!</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ПИТОМЦА -->
+<div id="pet-selector-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 class="modal-title">Выбери своего питомца</h2>
+    
+    <h4 style="margin: 10px 0;">Животные:</h4>
+    <div class="grid-selector" id="pet-grid"></div>
+    
+    <h4 style="margin: 10px 0;">Аксессуары:</h4>
+    <div class="grid-selector" id="acc-grid"></div>
+    
+    <button class="menu-btn btn-green" style="justify-content: center;" onclick="closePetSelector()">Готово</button>
+  </div>
+</div>
+  
+<div class="content-wrapper">
+    <!-- ЭКРАН ВХОДА (АВТОРИЗАЦИЯ) -->
+  <div id="auth-view" class="view" style="display: flex; align-items: center; justify-content: center;">
+    <div class="quiz-menu">
+      <h2 style="text-align: center; color: var(--main-color); margin-top: 0;" id="auth-title">Кто играет?</h2>
+      
+      <!-- Список профилей -->
+      <div id="profiles-list"></div>
+      
+      <!-- Форма ввода ПИН-кода -->
+      <div id="pin-pad-container" style="display: none; text-align: center;">
+        <div style="font-size: 14px; font-weight: bold; margin-bottom: 4px;" id="pin-pet-name">Введи ПИН-код</div>
+        <div id="pin-dots" style="font-size: 18px; letter-spacing: 6px; margin-bottom: 8px; color: var(--main-color);">⚪⚪⚪⚪</div>
+        
+        <div id="pin-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;">
+          <!-- Кнопки будут сгенерированы JS -->
+        </div>
+        <button class="menu-btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 3px 0 rgba(0,0,0,0.2); color: var(--text-muted); padding: 6px; font-size: 13px; border-radius: 10px; justify-content: center;" onclick="cancelPin()">Отмена</button>
+      </div>
+
+      <!-- Создание нового профиля -->
+      <div id="create-profile-container" style="display: none; flex-direction: column; gap: 8px;">
+        <div style="text-align: center;">
+          <div id="new-pet-preview" style="font-size: 38px; margin-bottom: 6px;">❓</div>
+          <input type="text" id="new-profile-name" placeholder="Введи имя" oninput="previewNewPet()" style="width: 100%; padding: 8px; font-size: 14px; border: 2px solid var(--main-color); border-radius: 10px; text-align: center;">
+        </div>
+        <button class="menu-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 3px 0 rgba(0,0,0,0.3); padding: 8px; font-size: 14px; border-radius: 10px; margin-bottom: 4px; justify-content: center;" onclick="startPinCreation()">Придумать PIN-код</button>
+        <button class="menu-btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 3px 0 rgba(0,0,0,0.2); color: var(--text-muted); padding: 6px; font-size: 13px; border-radius: 10px; justify-content: center;" onclick="cancelCreate()">Отмена</button>
+      </div>
+
+    </div>
+  </div>
+  <!-- 1. ГЛАВНАЯ (ДАШБОРД) -->
+  <div id="dashboard-view" class="view" style="display:flex;">
+    <button id="earn-star-btn" class="menu-btn btn-green" onclick="handleEarnClick()" style="width: 200px; height: 200px; border-radius: 50%; padding: 0; margin: 0; justify-content: center;"></button>
+  </div>
+
+  <!-- НОВАЯ СТРАНИЦА: ДОСТИЖЕНИЯ -->
+  <div id="achievements-view" class="view">
+    <div class="quiz-menu">
+      <div style="width: 100%; display: flex; justify-content: flex-start; margin-bottom: 15px;">
+        <button class="btn-exit" onclick="goHome()">← Назад</button>
+      </div>
+      <h2 style="text-align: center; margin-bottom: 20px;">Достижения</h2>
+      
+      <div id="coins-block" style="background: rgba(251, 191, 36, 0.1); padding:15px; border-radius:12px; margin-bottom:20px; border: 1px solid var(--gold); box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:16px; font-weight:bold; color: #fff; display: flex; align-items: center; gap: 5px;">
+            <img src="img/ruble.png" style="width: 24px; height: 24px; vertical-align: middle;"> Пульсары:
+          </span>
+          <span id="coins-count" style="font-size:20px; font-weight:bold; color: var(--gold);">0</span>
+        </div>
+        <button id="exchange-btn" class="menu-btn" style="display:none; background:#f59e0b; box-shadow: 0 5px 0 #b45309; justify-content:center;" onclick="openExchangeModal()">🔄 Обменять звёзды</button>
+        <div id="exchange-timer" style="text-align:center; font-size:15px; font-weight:bold; margin-top:10px; color:var(--text-muted);"></div>
+        <div style="text-align:center; margin-top:10px;">
+          <a onclick="openParentMode()" style="color:#666; font-size:12px; cursor:pointer;">🔒</a>
+        </div>
+      </div>
+      
+      <!-- Список достижений (без внутреннего скролла) -->
+      <div id="achievements-list" style="display:flex; flex-direction:column; gap:10px;">
+        <!-- Список достижений генерируется в JS -->
+      </div>
+    </div>
+  </div>
+  
+ <!-- МОДАЛКА ОБМЕНА -->
+<div id="exchange-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 class="modal-title">Обмен звёзд</h2>
+    <p style="text-align:center;">У тебя: <b><span id="exchange-stars">0</span> ⭐</b></p>
+    <input type="number" id="exchange-amount" class="spelling-input" min="1000" step="1" oninput="previewExchange()" placeholder="Сколько звёзд обменять?" style="margin-bottom:10px;">
+    <p style="margin:5px 0; text-align:center;">Ставка: <span id="exchange-rate">—</span></p>
+    <p style="margin:5px 0; text-align:center; display: flex; justify-content: center; align-items: center; gap: 5px;">
+      Получишь: <b><span id="exchange-coins">0</span></b> 
+      <img src="img/ruble.png" style="width: 20px; height: 20px;">
+    </p>
+    <p style="color:#888; font-size:12px; margin:10px 0; text-align:center;">Обмен — только в воскресенье с 10:00 до 23:59.<br>После обмена новый цикл начнётся с понедельника.</p>
+    <button class="menu-btn btn-green" style="justify-content:center;" onclick="confirmExchange()">Обменять</button>
+    <button class="menu-btn" style="background:#ccc; box-shadow:0 5px 0 #999; color:#333; justify-content:center;" onclick="closeExchangeModal()">Отмена</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА РОДИТЕЛЬСКОГО РЕЖИМА -->
+<div id="parent-modal" class="modal-overlay">
+  <div class="modal-content">
+    <h2 class="modal-title">🔒</h2>
+    <div id="parent-auth">
+      <p style="text-align:center; color:#666; font-size:14px;">Введите пароль для доступа</p>
+      <input type="password" id="parent-password" class="spelling-input" placeholder="Пароль" onkeydown="if(event.key==='Enter') verifyParentPassword()">
+      <button class="menu-btn btn-green" style="justify-content:center;" onclick="verifyParentPassword()">Войти</button>
+      <button class="menu-btn" style="background:#ccc; box-shadow:0 5px 0 #999; color:#333; justify-content:center;" onclick="closeParentModal()">Отмена</button>
+    </div>
+    <div id="parent-content" style="display:none;">
+      <p style="display: flex; align-items: center; gap: 5px;">
+        Пульсаров к выплате: <b><span id="parent-coins">0</span></b> 
+        <img src="img/ruble.png" style="width: 20px; height: 20px;">
+      </p>
+      <p>Выплачено за всё время: <b><span id="parent-paid">0</span></b> ₽</p>
+      <p id="parent-not-avail" style="display:none; color:#d97706; text-align:center; font-size:14px;">Выплата доступна только в воскресенье с 10:00 до 23:59.</p>
+      <button id="parent-payout-btn" class="menu-btn btn-green" style="justify-content:center;" onclick="payoutCoins()">💰 Выплатить и обнулить</button>
+      <button class="menu-btn" style="background:#ccc; box-shadow:0 5px 0 #999; color:#333; justify-content:center;" onclick="closeParentModal()">Закрыть</button>
+    </div>
+  </div>
+</div> 
+<!-- МОДАЛКА ПРОФИЛЯ ПИТОМЦА -->
+<div id="pet-info-modal" class="modal-overlay">
+  <div class="modal-content" style="text-align: center;">
+    <h2 class="modal-title" style="display: flex; justify-content: center; align-items: center; gap: 15px;">
+      Мой профиль 
+      <span onclick="location.href='save.html'" style="cursor: pointer; font-size: 18px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'" title="Сохранить профиль">💾</span>
+    </h2>
+    <!-- Сюда мы переносим старый контейнер питомца -->
+    <div id="pet-box" class="pet-container" style="box-shadow: none; border: none; background: transparent; padding: 0; margin-bottom: 20px;"></div>
+    <button class="menu-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 5px 0 rgba(0,0,0,0.3); justify-content:center;" onclick="closePetInfoModal()">Закрыть</button>
+  </div>
+</div>
+
+<script src="js/parent-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pet.js"></script>
+<script src="js/cycle.js"></script>
+<script src="js/parent.js"></script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+/* ================= ОБЩИЕ СТИЛИ (КОСМОС) ================= */
+:root {
+  --main-color: #3b82f6;
+  --bg-color: #0f172a;
+  --nav-height: 65px;
+  --gold: #fbbf24;
+  --green: #10b981;
+  --red: #ef4444;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  
+  --glass-bg: rgba(30, 41, 59, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  background-color: var(--bg-color);
+  background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 40%),
+                    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%);
+  font-family: Arial, "Segoe UI", sans-serif;
+  color: var(--text-main);
+  height: 100%; overflow: hidden;
+}
+
+/* Шапка */
+.top-bar {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  height: var(--nav-height);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 15px; border-bottom: 1px solid var(--glass-border);
+  position: relative; z-index: 1000;
+}
+.top-stats { display: flex; gap: 15px; font-size: 18px; font-weight: bold; }
+.stat-item { display: flex; align-items: center; gap: 5px; color: var(--text-main); }
+
+/* Контентная часть */
+.content-wrapper { height: calc(100dvh - var(--nav-height)); overflow-y: auto; position: relative; }
+
+/* Экраны */
+.view { 
+  display: none; 
+  height: 100%; 
+  padding: 15px; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; /* Центрируем всё по вертикали */
+}
+
+/* ================= ЕДИНЫЙ РАЗМЕР ИГРОВЫХ ПАНЕЛЕЙ ================= */
+/* Применяем ко всем игровым и информационным панелям одинаковые размеры */
+.trainer-card, 
+#quiz-menu, 
+#quiz-play, 
+#spelling-view .quiz-menu,
+#dashboard-view .quiz-menu,
+#achievements-view .quiz-menu {
+  width: 100%;
+  max-width: 480px;
+  height: 620px; /* Поменяли на 560, как ты хотел */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+  align-items: center;
+  margin: 0 auto;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; box-shadow: var(--glass-shadow);
+}
+
+/* ================= ЭЛЕМЕНТЫ ПИТОМЦА ================= */
+.pet-container {
+  text-align: center; 
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px; box-shadow: var(--glass-shadow);
+  width: 100%; /*max-width: 400px;*/ margin-bottom: 20px; padding: 20px;
+}
+.pet-avatar { font-size: 80px; line-height: 1; margin-bottom: 10px;}
+.pet-name { font-size: 22px; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+
+.level-bar-container {
+  width: 100%; height: 12px; background: rgba(0,0,0,0.4);
+  border-radius: 10px; overflow: hidden; margin-top: 15px; position: relative;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.level-bar { height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 10px #3b82f6; }
+.level-text { font-size: 13px; color: var(--text-muted); margin-top: 8px; font-weight: bold; }
+
+/* ================= КНОПКИ ================= */
+.menu-btn {
+  padding: 16px 20px; font-size: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 15px;
+  width: 100%; transition: transform 0.1s, box-shadow 0.1s; margin-bottom: 15px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3); box-sizing: border-box;
+}
+.menu-btn:last-child { margin-bottom: 0; }
+.menu-btn .menu-icon { font-size: 28px; }
+.menu-btn:active { transform: translateY(4px); box-shadow: 0 0 0 !important; }
+
+/* Цвета кнопок */
+.btn-trainer { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 6px 0 #1e3a8a, 0 10px 20px rgba(37, 99, 235, 0.4); }
+.btn-tasks { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 0 #064e3b, 0 10px 20px rgba(5, 150, 105, 0.4); }
+.btn-quiz { background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(217, 119, 6, 0.4); }
+.menu-btn.btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 0 #4c1d95, 0 10px 20px rgba(139, 92, 246, 0.4); }
+.menu-btn.btn-green { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 6px 0 #064e3b, 0 10px 20px rgba(16, 185, 129, 0.4); }
+.menu-btn.btn-orange { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(245, 158, 11, 0.4); }
+
+/* ================= ТРЕНАЖЕР ================= */
+.trainer-icon { 
+  font-size: clamp(60px, 15vh, 100px); 
+  /*margin-bottom: 5px;*/ 
+  display: flex; 
+  justify-content: center;
+  align-items: center; /* Центрируем иконку по вертикали */
+  height: 120px; /* Фиксированная высота для всех иконок */
+  width: 120px;
+  margin-bottom: 5px;
+}
+.trainer-icon img { max-width: 120px; max-height: 120px; object-fit: contain; margin: 0 auto; }
+/* .trainer-word { font-size: clamp(28px, 6vh, 40px); font-weight: 900; line-height: 1.1; margin-bottom: 2px; color: #fff; text-shadow: 0 2px 10px rgba(255,255,255,0.2); } */
+.trainer-word { 
+  font-size: clamp(32px, 7vh, 46px); 
+  font-weight: 900; 
+  line-height: 1.2; 
+  margin-bottom: 4px; /* Одинаковый небольшой отступ */
+  color: #fff; 
+  text-shadow: 0 2px 10px rgba(255,255,255,0.2); 
+  width: 100%;
+  text-align: center;
+}
+/*.trainer-pron { font-size: clamp(18px, 4vh, 24px); color: var(--text-muted); margin-bottom: 2px; }*/
+/* 3. Произношение (третье по важности, серое) */
+.trainer-pron { 
+  font-size: clamp(18px, 4vh, 24px); 
+  color: var(--text-muted); 
+  line-height: 1.2;
+  margin-bottom: 5px; /* Чуть больший отступ перед кнопкой */
+  width: 100%;
+  text-align: center;
+}
+/* Чтобы множественное число тоже стояло идеально */
+.trainer-card .trainer-entry[style*="margin-bottom:10px"] {
+  flex-grow: 0; /* Убираем растягивание, если их два */
+}
+/*.trainer-trans { font-size: clamp(22px, 5vh, 30px); color: var(--gold); font-weight: 800; margin-bottom: 15px; text-shadow: 0 0 10px rgba(251, 191, 36, 0.4); }*/
+/* 2. Перевод (второй по важности, золотой) */
+.trainer-trans { 
+  font-size: clamp(24px, 5vh, 32px); 
+  color: var(--gold); 
+  font-weight: 800; 
+  line-height: 1.2;
+  margin-bottom: 4px; 
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.4); 
+  width: 100%;
+  text-align: center;
+}
+.divider { width: 80%; height: 1px; background: rgba(255,255,255,0.1); margin: 0 0 5px 0; }
+
+/* Выравниваем контейнер со словами строго по центру */
+.trainer-card .trainer-entry {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; /* Центрируем элементы по горизонтали */
+  width: 100%;
+  text-align: center;  /* Центрируем сам текст */
+}
+
+.action-btn {
+  padding: 15px 25px; font-size: 18px; font-weight: bold;
+  border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; cursor: pointer; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: 0.2s; width: 100%; max-width: 320px; margin-top: 10px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3); box-sizing: border-box;
+}
+.btn-listen { background: linear-gradient(135deg, #fbbf24, #d97706); color: #fff; box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(251, 191, 36, 0.3); }
+.btn-next { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(59, 130, 246, 0.4); }
+.action-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 transparent !important; }
+.action-btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(50%); transform: none !important; }
+
+.cooldown-bar { position: absolute; bottom: 0; left: 0; height: 6px; background: rgba(255,255,255,0.4); width: 0%; }
+
+/* ================= ЗАДАНИЯ ================= */
+#tasks-view, #category-view { display: none; padding: 15px; max-width: 800px; margin: 0 auto; }
+.category-list { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 12px; 
+  width: 100%;
+}
+.category-btn {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6); /* Сине-фиолетовый градиент */
+  border: 1px solid rgba(255,255,255,0.2); 
+  border-radius: 16px; 
+  padding: 15px 20px;
+  font-size: 18px; 
+  font-weight: bold; 
+  color: #fff; 
+  cursor: pointer;
+  display: flex; 
+  justify-content: space-between; /* Текст слева, счетчик справа */
+  align-items: center; 
+  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(59, 130, 246, 0.3);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  box-sizing: border-box;
+}
+
+.category-btn:active {
+  transform: translateY(5px); /* Эффект нажатия */
+  box-shadow: 0 0 0 transparent;
+}
+
+/* Стили для пройденной темы (золотая) */
+.category-btn.done { 
+  background: linear-gradient(135deg, #fbbf24, #d97706); 
+  box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(251, 191, 36, 0.3);
+  color: #fff; 
+}
+
+.cat-progress { 
+  font-size: 14px; 
+  color: rgba(255, 255, 255, 0.8); 
+  font-weight: bold;
+  background: rgba(0,0,0,0.2);
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+.category-btn.done .cat-progress { 
+  color: #fff; 
+  background: rgba(0,0,0,0.15);
+}
+
+/* ВЫРАВНИВАНИЕ КАРТОЧЕК В ЗАДАНИЯХ */
+.cards-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+  gap: 15px; 
+  margin-top: 15px; 
+  align-items: stretch; /* Выравниваем высоту */
+}
+.task-card { 
+  background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px 15px; 
+  display: flex; flex-direction: column; justify-content: space-between; /* Прижимаем кнопки к низу */
+  align-items: center; text-align: center; transition: 0.3s;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--glass-shadow);
+  height: 100%; box-sizing: border-box;
+}
+.task-card.learned { border-color: var(--gold); box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); background: rgba(251, 191, 36, 0.1); }
+.task-card img { width: 70px !important; height: 70px !important; object-fit: contain; margin-bottom: 10px; }
+.task-card-icon { font-size: 60px; min-height: 65px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+
+.task-entry { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 8px; }
+.task-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; margin-bottom: 2px; }
+.task-word { font-size: 30px; font-weight: 900; line-height: 1.1; color: #fff; margin-bottom: 2px; }
+.task-pron { font-size: 20px; color: var(--text-muted); margin-bottom: 4px; }
+.task-trans { font-size: 24px; font-weight: bold; color: var(--gold); }
+.task-divider { width: 80%; height: 1px; background: rgba(255,255,255,0.1); margin: 10px 0; }
+
+.progress-btn {
+  position: relative; overflow: hidden; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 30px; padding: 12px 15px; font-size: 16px; font-weight: bold; cursor: pointer;
+  width: 100%; max-width: 220px; display: flex; justify-content: center; align-items: center; transition: transform 0.1s;
+  margin-top: 10px; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); box-sizing: border-box;
+}
+.progress-btn:active { transform: scale(0.95); }
+.progress-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.progress-btn-fill { position: absolute; top: 0; left: 0; height: 100%; background: linear-gradient(90deg, #2563eb, #3b82f6); z-index: 0; transition: width 0.3s ease; }
+.progress-btn-text { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+/* ================= ИГРА (УГАДАЙКА) ================= */
+.quiz-question { font-size: 34px; font-weight: 900; color: #fff; margin-bottom: 25px; min-height: 60px; display: flex; align-items: center; justify-content: center; text-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+.quiz-options { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+.quiz-opt-btn {
+  padding: 18px; font-size: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05); color: #fff; font-weight: bold; cursor: pointer; transition: 0.2s;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2); backdrop-filter: blur(8px); width: 100%; box-sizing: border-box;
+}
+.quiz-opt-btn:hover { background: rgba(255,255,255,0.1); }
+.quiz-opt-btn.correct { background: linear-gradient(135deg, #10b981, #047857); color: #fff; border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+.quiz-opt-btn.wrong { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border-color: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+
+/* Остальные стили (Достижения, Уведомления, Профили, Модалки) */
+.ach-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-radius: 16px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); backdrop-filter: blur(8px); transition: 0.3s; width: 100%; box-sizing: border-box;}
+.ach-item.unlocked { border-color: var(--gold); background: rgba(251, 191, 36, 0.1); box-shadow: 0 0 15px rgba(251, 191, 36, 0.2); }
+.ach-item.locked { opacity: 0.5; filter: grayscale(1); }
+.ach-icon { font-size: 36px; }
+.ach-info h4 { margin: 0 0 5px 0; font-size: 18px; color: #fff; }
+.ach-info p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+.profile-btn { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 8px; cursor: pointer; transition: 0.2s; position: relative; backdrop-filter: blur(10px); }
+.profile-btn:hover { border-color: var(--main-color); background: rgba(59, 130, 246, 0.1); }
+.profile-avatar { 
+  font-size: 36px; 
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px; 
+  line-height: 1;
+}
+.profile-name { font-size: 14px; font-weight: bold; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; text-align: center; }
+.profile-del { position: absolute; top: -10px; right: -10px; background: var(--red); color: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 4px 10px rgba(239,68,68,0.4); }
+
+.pin-btn { 
+  padding: 6px;
+  font-size: 16px;
+  font-weight: bold; 
+  color: #fff; 
+  background: rgba(255,255,255,0.1); 
+  border: 1px solid rgba(255,255,255,0.2); 
+  border-radius: 10px; 
+  cursor: pointer; 
+  transition: 0.1s; 
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+  backdrop-filter: blur(8px); 
+}
+
+.pin-btn:active { background: rgba(255,255,255,0.2); transform: translateY(2px); }
+.pin-btn.btn-zero { grid-column: span 2; }
+
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 15px; }
+.modal-content { background: rgba(30, 41, 59, 0.95); border: 1px solid var(--glass-border); border-radius: 24px; padding: 25px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.6); box-sizing: border-box; }
+.modal-title { text-align: center; color: #fff; margin-top: 0; }
+.grid-selector { display: grid; grid-template-columns: repeat(auto-fill, minmax(55px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.grid-item { font-size: 32px; padding: 10px; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; transition: 0.2s; background: rgba(255,255,255,0.05); }
+.grid-item:hover { border-color: var(--main-color); background: rgba(59, 130, 246, 0.2); transform: scale(1.1); }
+.grid-item.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.2); box-shadow: 0 0 15px rgba(251,191,36,0.4); }
+
+.spelling-input { padding: 15px; font-size: 22px; border: 2px solid rgba(255,255,255,0.2); border-radius: 16px; text-align: center; text-transform: lowercase; outline: none; width: 100%; margin-bottom: 15px; background: rgba(0,0,0,0.3); color: #fff; font-weight: bold; transition: 0.3s; box-sizing: border-box; }
+.spelling-input:focus { border-color: var(--main-color); box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+.spelling-input::placeholder { color: #64748b; }
+
+.toast-container { position: fixed; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 9999; pointer-events: none; width: 90%; max-width: 400px; }
+#toast-top-container { top: 80px; }
+#toast-bottom-container { bottom: 30px; flex-direction: column-reverse; }
+.toast-item { background: rgba(30, 41, 59, 0.9); color: var(--gold); padding: 15px 25px; border-radius: 30px; font-weight: bold; font-size: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 1px solid var(--gold); text-align: center; width: 100%; animation: popIn 0.3s ease forwards; transition: opacity 0.3s ease, transform 0.3s ease; backdrop-filter: blur(10px); box-sizing: border-box; }
+
+#cycle-warning-banner { position: fixed; top: var(--nav-height); left: 0; right: 0; background: linear-gradient(90deg, #dc2626, #ef4444); color: #fff; text-align: center; padding: 12px 15px; font-weight: bold; font-size: 15px; z-index: 999; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.5); }
+
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* ================= УНИВЕРСАЛЬНАЯ РАБОЧАЯ ОБЛАСТЬ ================= */
+/* Чтобы карточки в заданиях были одинаковой высоты */
+.task-card {
+  height: 100%;
+  justify-content: space-between;
+}
+.task-card > div:last-child {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ================= ЕДИНАЯ КНОПКА ВЫХОДА ================= */
+.btn-exit {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  color: #93c5fd;
+  cursor: pointer;
+  padding: 5px 0;
+  transition: color 0.2s;
+}
+.btn-exit:hover {
+  color: #fff;
+}
+
+/* ================= БУКВЫ И ЦИФРЫ ДЛЯ ТРЕНАЖЕРА ================= */
+.words, .digits, .ordinal0-9, .ordinal10-90, .ordinal100, .numbers, .number100 {
+	background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+	color: #fff;
+	border-radius: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 900;
+	line-height: 1;
+	box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4), inset 0 2px 5px rgba(255, 255, 255, 0.3);
+	text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+	box-sizing: border-box;
+}
+
+/* Индивидуальные размеры */
+.words { width: 3em; height: 1.5em; font-size: 0.55em; white-space: nowrap; }
+.digits { width: 1.5em; height: 1.5em; font-size: 0.75em; }
+.ordinal0-9 { width: 3em; height: 1.5em; font-size: 0.6em; }
+.ordinal10-90 { width: 3em; height: 1.5em; font-size: 0.5em; }
+.ordinal100 { width: 3.5em; height: 1.5em; font-size: 0.45em; }
+.numbers { width: 3em; height: 1.5em; font-size: 0.6em; }
+.number100 { width: 3.5em; height: 1.5em; font-size: 0.6em; }
+.th { font-size: 0.5em; vertical-align: super; }
+
+/* Единая плитка с эффектом стекла */
+/* ================= ЭКРАН АВТОРИЗАЦИИ ================= */
+#auth-view .quiz-menu {
+  width: 100%;
+  max-width: 260px;
+  height: 310px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  margin: auto;
+  padding: 15px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  
+  /* Стеклянный эффект */
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Фиксируем заголовок, чтобы он не прыгал */
+#auth-title {
+  margin-top: 0;
+  margin-bottom: 10px; 
+  font-size: 18px;
+  width: 100%;
+}
+
+/* Заставляем контейнеры ниже заголовка занимать всё свободное место и центрировать содержимое */
+#create-profile-container, 
+#pin-pad-container {
+  flex-grow: 1; 
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
+#profiles-list {
+  display: grid;
+  grid-template-columns: 110px;
+  gap: 10px;
+  justify-content: center;
+  align-content: center;
+  flex-grow: 1;
+  width: 100%;
+}
+
+/* Делаем карточку профиля аккуратной */
+.profile-btn {
+  width: 110px;
+  margin: 0 auto;
+}
+
+
+/* Стилизация плюса на карточке "Новый" */
+.profile-avatar[style*="font-size: 48px"] {
+  font-family: Arial, sans-serif;
+  font-weight: 300 !important; /* Делает плюс тоньше, если нужно */
+}
+/* Центрируем меню на главном экране, так как карточку питомца убрали */
+#dashboard-view {
+  justify-content: center;
+}
+/* Модалка выбора питомца должна быть выше модалки профиля */
+#pet-selector-modal {
+  z-index: 10005; 
+}
+/* ================= ВКЛАДКИ В ТРЕНАЖЕРЕ ================= */
+.v5-tabs { 
+  display: flex; 
+  background: rgba(0,0,0,0.3); 
+  border-radius: 12px; 
+  padding: 5px; 
+  margin-bottom: 15px; 
+  width: 100%; 
+  box-sizing: border-box;
+  gap: 5px; 
+}
+.v5-tabs.hidden-tabs {
+  visibility: hidden; /* Скрываем, но оставляем место */
+}
+.v5-tab { 
+  flex: 1; 
+  padding: 8px 5px; 
+  text-align: center; 
+  font-size: 14px; 
+  font-weight: bold; 
+  border-radius: 8px; 
+  cursor: pointer; 
+  color: #94a3b8; 
+  transition: 0.2s; 
+}
+.v5-tab.active { 
+  background: rgba(59, 130, 246, 0.5); 
+  color: #fff; 
+}
+.v5-tab.done { 
+  color: #10b981; 
+  background: rgba(16, 185, 129, 0.1); 
+}
+
+/* Контейнер для контента внутри вкладки */
+.v5-content { 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: space-between; 
+  flex-grow: 1; 
+  width: 100%;
+}
+
+/* Кнопка Дальше с заливкой (обновленная) */
+.btn-next-container { 
+  position: relative; 
+  width: 100%; 
+  max-width: 320px;
+  margin-top: auto; 
+}
+.btn-next {
+  width: 100%; 
+  padding: 15px; 
+  font-size: 18px; 
+  font-weight: bold; 
+  border-radius: 20px;
+  background: rgba(255,255,255,0.05); 
+  color: rgba(255,255,255,0.4);
+  border: 1px dashed rgba(255,255,255,0.2); 
+  position: relative; 
+  overflow: hidden; 
+  cursor: not-allowed;
+  transition: 0.2s;
+}
+.btn-next.active {
+  background: linear-gradient(135deg, #3b82f6, #2563eb); 
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2); 
+  box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(59, 130, 246, 0.4); 
+  cursor: pointer;
+}
+.btn-next-fill {
+  position: absolute; 
+  left: 0; 
+  top: 0; 
+  height: 100%; 
+  width: 0%;
+  background: rgba(59, 130, 246, 0.5); 
+  transition: width 0.3s ease; 
+  z-index: 0;
+}
+.btn-next span { 
+  position: relative; 
+  z-index: 1; 
+}
+/* ================= ИСПРАВЛЕНИЕ МЕНЮ ================= */
+
+/* 1. Прижимаем кнопки к верху и убираем растягивание по высоте */
+#dashboard-view .quiz-menu,
+#quiz-menu {
+  justify-content: flex-start !important;
+  padding-top: 30px !important;
+}
+
+/* 2. Центрируем заголовки в меню и даем отступ снизу */
+#dashboard-view .quiz-menu h2,
+#quiz-menu h2 {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 25px; /* Отступ от заголовка до первой кнопки */
+}
+/* ================= ПЛИТКА ДЛЯ СПИСКА ЗАДАНИЙ ================= */
+/* Разрешаем экрану заданий растягиваться и скроллиться */
+#tasks-view {
+  justify-content: flex-start !important; 
+  height: auto !important;               
+  min-height: 100%;                      
+  padding-bottom: 40px;                  
+}
+
+/* Рисуем стеклянную плитку вокруг списка тем */
+#tasks-view .quiz-menu {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(16px) !important; 
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important; 
+  box-shadow: var(--glass-shadow) !important;
+  
+  width: 100% !important;
+  max-width: 480px !important;
+  height: auto !important; /* Плитка тянется по высоте контента */
+  
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  
+  padding: 30px 20px !important;
+  margin: 20px auto !important;
+  box-sizing: border-box !important;
+}
+/* ================= ПЛИТКА ДЛЯ ДОСТИЖЕНИЙ ================= */
+/* Разрешаем экрану достижений растягиваться и скроллиться */
+#achievements-view {
+  justify-content: flex-start !important; 
+  height: auto !important;               
+  min-height: 100%;                      
+  padding-bottom: 40px;                  
+}
+
+/* Рисуем стеклянную плитку вокруг достижений */
+#achievements-view .quiz-menu {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(16px) !important; 
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important; 
+  box-shadow: var(--glass-shadow) !important;
+  
+  width: 100% !important;
+  max-width: 480px !important;
+  height: auto !important; /* Плитка тянется по высоте контента */
+  
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  
+  padding: 30px 20px !important;
+  margin: 20px auto !important;
+  box-sizing: border-box !important;
+  
+  /* Убираем внутренний скролл, если он был */
+  overflow: visible !important; 
+}
+/* Растягиваем список достижений на всю ширину плитки */
+#achievements-list {
+  width: 100% !important;
+}
+
+/* Если нужно растянуть и блок с кнопкой "Правила игры" */
+#achievements-view .quiz-menu > div {
+  width: 100% !important;
+}
+/* ================= АНИМАЦИЯ ЗВЕЗДЫ В ШАПКЕ ================= */
+@keyframes pulseStar {
+  0% { 
+    transform: scale(1); 
+    color: inherit;
+  }
+  50% { 
+    transform: scale(1.6); /* Увеличиваем звезду */
+    color: var(--gold); /* Делаем ее золотой */
+    text-shadow: 0 0 15px rgba(251, 191, 36, 0.8); /* Добавляем свечение */
+  }
+  100% { 
+    transform: scale(1); 
+    color: inherit;
+  }
+}
+
+.animate-star {
+  display: inline-block; /* Обязательно для работы transform */
+  animation: pulseStar 0.4s ease-in-out;
+}
+/* ================= БЛОКИРОВКА РАЗДЕЛОВ ================= */
+.menu-btn.blocked-section {
+  pointer-events: none; /* Запрещает клики */
+  opacity: 0.85; /* Легкая прозрачность, чтобы было видно, что кнопка неактивна */
+  transform: none !important;
+  position: relative;
+}
+
+/* Добавляем иконку замка в правый край кнопки */
+.menu-btn.blocked-section::after {
+  content: '🔒';
+  position: absolute;
+  right: 20px;
+  font-size: 24px;
+}
+.category-btn.blocked-section {
+  pointer-events: none !important; /* Запрещает любые клики и наведения */
+  transform: none !important; /* Убирает эффект нажатия (проседания) */
+  cursor: default; /* Убирает курсор-руку (на ПК) */
+  opacity: 0.85; /* Слегка бледнее */
+}
