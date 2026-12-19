@@ -1,4 +1,4 @@
-const CACHE_NAME = 'Click-0005';
+const CACHE_NAME = 'Click-0006';
 const urlsToCache = [
   './',
   './index.html',
@@ -15,7 +15,8 @@ const urlsToCache = [
   './cheats.html',
   './img/ruble.png',
   './favicon.ico',
-  './favicon.png'
+  './favicon.png',
+  './icon.svg'
 ];
 
 // Установка: скачиваем и кэшируем все файлы
