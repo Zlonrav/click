@@ -716,3 +716,6 @@ html, body {
   cursor: default;
   filter: grayscale(1) brightness(0.95);
 }
+#dashboard-view {
+  justify-content: center;
+}
