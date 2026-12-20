@@ -92,7 +92,7 @@ function updateLevel() {
       <div class="level-bar" style="width: ${progress}%;"></div>
     </div>
     <div class="level-text" style="font-size: 13px; color: var(--text-muted); margin-top: 7px; opacity: 0.5; font-weight: normal; text-align: center;">
-      ${nextLevel.name !== currentLevel.name ? `До звания "${nextLevel.name}": ${starsLeft} ⭐` : `Максимальное звание достигнуто!`}
+      ${nextLevel.name !== currentLevel.name ? `До звания "${nextLevel.name}": ${starsLeft} <img src="img/ruble.png" alt="" style="width:14px; height:14px; vertical-align:middle; filter: grayscale(1) brightness(1.15);">` : `Максимальное звание достигнуто!`}
     </div>
   `;
 }
@@ -100,7 +100,7 @@ function updateLevel() {
 // ================= ДОСТИЖЕНИЯ =================
 let allAchievements = levelList.slice(1).map((lvl, index) => ({
   id: 'lvl_' + index,
-  icon: '⭐',
+  icon: '<img src="img/ruble.png" alt="" style="width:32px; height:32px; vertical-align:middle; filter: grayscale(1) brightness(1.15);">',
   title: `Звание: ${lvl.name}`,
   desc: `Достигни ${lvl.stars} монет`,
   check: (s) => (s.totalStarsEarned || 0) >= lvl.stars

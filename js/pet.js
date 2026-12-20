@@ -58,7 +58,7 @@ function updatePet() {
       <div style="padding: 10px; background: rgba(0,0,0,0.2); border-radius: 12px; font-size: 14px; width: 100%; text-align: center; box-sizing: border-box;">
         ${(state.dailyEarned || 0) >= 500 
           ? `<span style="color: var(--green); font-weight: bold;">🔥 Огонек получен! (500/500)</span>` 
-          : `<span style="color: var(--text-main);">🔥 До огонька: <b>${state.dailyEarned || 0} / 500 ⭐</b></span>`
+          : `<span style="color: var(--text-main);">🔥 До огонька: <b>${state.dailyEarned || 0} / 500 <img src="img/ruble.png" alt="" style="width:16px; height:16px; vertical-align:middle; filter: grayscale(1) brightness(1.15);"></b></span>`
         }
       </div>
       
@@ -66,7 +66,7 @@ function updatePet() {
       <div style="padding: 10px; background: rgba(0,0,0,0.2); border-radius: 12px; font-size: 14px; width: 100%; text-align: center; box-sizing: border-box;">
         ${(state.dailyEarned || 0) >= 2500 
           ? `<span style="color: var(--green); font-weight: bold;">🎉 Поздравляю, сегодня все монеты заработаны!</span>` 
-          : `<span style="color: var(--text-main);">⭐ Сегодня заработано: <b>${state.dailyEarned || 0} / 2500</b></span>`
+          : `<span style="color: var(--text-main);"><img src="img/ruble.png" alt="" style="width:16px; height:16px; vertical-align:middle; filter: grayscale(1) brightness(1.15);"> Сегодня заработано: <b>${state.dailyEarned || 0} / 2500</b></span>`
         }
       </div>
     </div>
