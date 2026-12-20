@@ -728,8 +728,19 @@ html, body {
   max-width: none;
 }
 
-#earn-star-btn.red-coin {
+#earn-star-btn.red-coin,
+.fake-coin-btn.red-coin {
   filter: sepia(1) saturate(6) hue-rotate(-50deg) brightness(0.95) drop-shadow(0 0 14px rgba(239, 68, 68, 0.85));
+}
+
+#earn-star-btn.blue-coin,
+.fake-coin-btn.blue-coin {
+  filter: sepia(1) saturate(5) hue-rotate(175deg) brightness(1.05) drop-shadow(0 0 14px rgba(59, 130, 246, 0.85));
+}
+
+#earn-star-btn.green-coin,
+.fake-coin-btn.green-coin {
+  filter: sepia(1) saturate(5) hue-rotate(65deg) brightness(0.95) drop-shadow(0 0 14px rgba(16, 185, 129, 0.85));
 }
 
 #earn-star-btn.ice-coin-3,
