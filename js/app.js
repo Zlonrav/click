@@ -168,7 +168,7 @@ function checkNewAchievements() {
 }
 
 // ================= КЛИКЕР ЗВЁЗД =================
-const EARN_COOLDOWN_MS = 500; // 0 = без задержки; задать мс для включения кулдауна
+const EARN_COOLDOWN_MS = 0; // 0 = без задержки; задать мс для включения кулдауна
 let earnCooldown = false;
 
 function handleEarnClick() {
