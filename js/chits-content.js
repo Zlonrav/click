@@ -37,69 +37,13 @@ const chitsHTML = `
   </div>
 
   <div class="card">
-    <h3>🚀 Управление полетом (Нептун)</h3>
-    <p class="desc">Сброс на Землю или телепортация к любой точке Вселенной.</p>
-    <button onclick="resetNeptuneCheat()" class="btn-grey" style="margin-top: 10px;">Сбросить на Землю (0/10)</button>
-    <div style="margin-top: 15px; border-top: 1px dashed #555; padding-top: 10px;">
-      <select id="neptune-cheat-select" onchange="updateNeptuneMaxStep()"></select>
-      <div style="display: flex; gap: 10px; margin-top: 5px;">
-        <input type="number" id="neptune-cheat-step" placeholder="Шаг" value="0" min="0" style="margin: 0;">
-        <button onclick="teleportNeptuneCheat()" class="btn-green" style="width: auto; white-space: nowrap; margin: 0; padding: 12px 20px;">Перелет</button>
-      </div>
-      <p class="desc" id="neptune-step-hint" style="text-align: center; margin-top: 5px;">Выберите планету</p>
-    </div>
-
-    <!-- НОВЫЙ БЛОК ТЕСТИРОВАНИЯ -->
-    <div style="margin-top: 15px; border-top: 1px dashed #555; padding-top: 10px;">
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 10px;">
-        <input type="checkbox" id="neptune-test-mode" style="width: auto; margin: 0;"> 🛠 Режим тестирования (без вопросов)
-      </label>
-      <button onclick="saveNeptuneTestMode()" class="btn-blue">Сохранить настройки Нептуна</button>
-    </div>
-  </div>
-
-  <div class="card">
     <h3>💾 Сохранение / Загрузка</h3>
     <p class="desc">Быстрый переход на страницы переноса прогресса.</p>
     <button onclick="location.href='save.html'" class="btn-blue" style="margin-bottom: 5px;">Сохранить прогресс</button>
     <button onclick="location.href='load.html'" class="btn-grey">Загрузить прогресс</button>
   </div>
 
-  <!-- БЛОКИРОВКА РАЗДЕЛОВ И ТЕМ -->
-  <div class="card" style="border-color: #ef4444;">
-    <h3 style="color: #f87171;">🔒 Блокировка разделов</h3>
-    <p class="desc">Выберите игрока и отметьте, что нужно заблокировать (галочка = закрыто).</p>
-    
-    <select id="block-user-select" onchange="loadBlockUser()" style="margin-bottom: 10px;">
-      <option value="">-- Выберите игрока --</option>
-    </select>
-    
-    <h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #ddd;">Главные разделы:</h4>
-    <div id="block-sections-container" style="display: flex; flex-direction: column; gap: 8px; background: #333; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-        <input type="checkbox" id="block-tasks" value="tasks" style="width: auto; margin: 0;"> 📚 Задания
-      </label>
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-        <input type="checkbox" id="block-trainer" value="trainer" style="width: auto; margin: 0;"> 🏠 Тренажер
-      </label>
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-        <input type="checkbox" id="block-quiz" value="quiz" style="width: auto; margin: 0;"> 🏆 Проверка знаний
-      </label>
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-        <input type="checkbox" id="block-neptune" value="neptune" style="width: auto; margin: 0;"> 🚀 Нептун
-      </label>
-    </div>
-
-    <h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #ddd;">Темы в Заданиях:</h4>
-    <div id="category-checkboxes" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #333; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-      <span style="color: #aaa; font-size: 14px;">Загрузка тем...</span>
-    </div>
-    
-    <button onclick="saveAllBlocks()" class="btn-blue">Сохранить блокировки</button>
-  </div>
-
-
-  <div class="card">
+ <div class="card">
     <h3>🏆 Сбросить звания</h3>
     <p class="desc">Обнуляет прогресс званий (счетчик "всего заработано"), но оставляет золотые карточки и стрики.</p>
     <button onclick="resetRanks()" class="btn-grey">Сбросить звания</button>
