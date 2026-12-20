@@ -171,9 +171,33 @@ function checkNewAchievements() {
 const EARN_COOLDOWN_MS = 0; // 0 = без задержки; задать мс для включения кулдауна
 let earnCooldown = false;
 
+function updateEarnButtonPosition() {
+  const btn = document.getElementById('earn-star-btn');
+  const parent = document.getElementById('dashboard-view');
+  if (!btn || !parent) return;
+
+  const daily = state.dailyEarned || 0;
+  if (daily >= 2000 && daily < 2500) {
+    const pad = 15;
+    const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
+    const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
+    const randX = Math.floor(pad + Math.random() * (maxX - pad));
+    const randY = Math.floor(pad + Math.random() * (maxY - pad));
+
+    btn.style.position = 'absolute';
+    btn.style.left = randX + 'px';
+    btn.style.top = randY + 'px';
+  } else {
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+  }
+}
+
 function handleEarnClick() {
   if (earnCooldown) return;
   addStars(1);
+  updateEarnButtonPosition();
 
   if (EARN_COOLDOWN_MS > 0) {
     earnCooldown = true;
@@ -283,6 +307,7 @@ function goHome() {
   document.getElementById('dashboard-view').style.display = 'flex';
   checkForcedReset();
   updateUI();
+  updateEarnButtonPosition();
 }
 
 // ================= АВТОРИЗАЦИЯ =================
