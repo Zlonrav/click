@@ -40,15 +40,14 @@ function resetDailyIfNeeded() {
 // ================= ЛОГИКА УРОВНЕЙ =================
 
 const levelList = [
-  { name: "Малыш", stars: 0 }, { name: "Новичок", stars: 1000 }, { name: "Ученик", stars: 2500 },
-  { name: "Читатель", stars: 5000 }, { name: "Искатель", stars: 8000 }, { name: "Знаток", stars: 12000 },
-  { name: "Эрудит", stars: 17000 }, { name: "Умник", stars: 23000 }, { name: "Мастер", stars: 30000 },
-  { name: "Гений", stars: 40000 }, { name: "Волшебник слова", stars: 55000 }, { name: "Хранитель знаний", stars: 75000 },
-  { name: "Полиглот", stars: 100000 }, { name: "Легенда", stars: 130000 }, { name: "Профессор", stars: 170000 },
-  { name: "Академик", stars: 220000 }, { name: "Гуру", stars: 280000 }, { name: "Оракул", stars: 350000 },
-  { name: "Бог копеек", stars: 450000 }, { name: "Космос", stars: 600000 }
+  { name: "Малыш", stars: 0 }, { name: "Новичок", stars: 1000 }, { name: "Стажёр", stars: 2500 },
+  { name: "Кликер", stars: 5000 }, { name: "Искатель", stars: 8000 }, { name: "Добытчик", stars: 12000 },
+  { name: "Старатель", stars: 17000 }, { name: "Ловкач", stars: 23000 }, { name: "Мастер", stars: 30000 },
+  { name: "Профи", stars: 40000 }, { name: "Мастер клика", stars: 55000 }, { name: "Хранитель монет", stars: 75000 },
+  { name: "Богач", stars: 100000 }, { name: "Легенда", stars: 130000 }, { name: "Магнат", stars: 170000 },
+  { name: "Миллионер", stars: 220000 }, { name: "Олигарх", stars: 280000 }, { name: "Властелин монет", stars: 350000 },
+  { name: "Бог кликера", stars: 450000 }, { name: "Космос", stars: 600000 }
 ];
-
 
 function updateLevel() {
   const lvlBox = document.getElementById('level-container');
@@ -119,12 +118,12 @@ allAchievements = allAchievements.concat([
   { id: 'streak_84', icon: '⏳', title: 'Повелитель времени', desc: 'Кликай 84 дня подряд', check: (s) => s.streak >= 84 },
   { id: 'streak_105', icon: '⚡', title: 'Громовержец', desc: 'Кликай 105 дней подряд', check: (s) => s.streak >= 105 },
   { id: 'streak_126', icon: '🏆', title: 'Гранд-мастер', desc: 'Кликай 126 дней подряд', check: (s) => s.streak >= 126 },
-  { id: 'streak_150', icon: '🎯', title: 'Снайпер знаний', desc: 'Кликай 150 дней подряд', check: (s) => s.streak >= 150 },
+  { id: 'streak_150', icon: '🎯', title: 'Снайпер клика', desc: 'Кликай 150 дней подряд', check: (s) => s.streak >= 150 },
   { id: 'streak_182', icon: '🦸', title: 'Супергерой', desc: 'Кликай 182 дня подряд', check: (s) => s.streak >= 182 },
   { id: 'streak_210', icon: '🐉', title: 'Укротитель драконов', desc: 'Кликай 210 дней подряд', check: (s) => s.streak >= 210 },
   { id: 'streak_240', icon: '🧙‍♂️', title: 'Архимаг', desc: 'Кликай 240 дней подряд', check: (s) => s.streak >= 240 },
   { id: 'streak_270', icon: '🔮', title: 'Верховный маг', desc: 'Кликай 270 дней подряд', check: (s) => s.streak >= 270 },
-  { id: 'streak_300', icon: '👑', title: 'Король знаний', desc: 'Кликай 300 дней подряд', check: (s) => s.streak >= 300 },
+  { id: 'streak_300', icon: '👑', title: 'Король кликера', desc: 'Кликай 300 дней подряд', check: (s) => s.streak >= 300 },
   { id: 'streak_330', icon: '🌌', title: 'Космический император', desc: 'Кликай 330 дней подряд', check: (s) => s.streak >= 330 },
   { id: 'streak_365', icon: '🎆', title: 'Легенда года', desc: 'Кликай 365 дней подряд!', check: (s) => s.streak >= 365 },
 ]);
@@ -233,7 +232,7 @@ function addStars(amount) {
     if (state.capBannerShownDate !== today) {
       state.capBannerShownDate = today;
       saveState();
-      showToast("🌟 Дневной лимит монет достигнут, молодец! Можешь продолжать обучаться.", 'top');
+      showToast("🌟 Дневной лимит монет достигнут, молодец! Приходи завтра.", 'top');
     }
     return;
   }
@@ -283,7 +282,7 @@ function checkDailyProgress() {
   if ((state.dailyEarned || 0) >= 500 && state.streakCountedDate !== today) {
     state.streakCountedDate = today;
     state.streak = (state.streak || 0) + 1;
-    showToast(`🔥 Огонь! Ты занимаешься ${state.streak} дней подряд!`, 'top');
+    showToast(`🔥 Огонь! Ты кликаешь ${state.streak} дней подряд!`, 'top');
   }
 }
 
