@@ -117,9 +117,24 @@ function renderCoinsBlock() {
   const coinsEl = document.getElementById('coins-count');
   if (coinsEl) coinsEl.innerText = state.coins || 0;
   const btn = document.getElementById('exchange-btn');
-  if (btn) {
-    const allowed = canExchangeNow() && (state.stars || 0) >= 1000;
-    btn.style.display = allowed ? 'block' : 'none';
+  if (!btn) return;
+
+  if (!canExchangeNow()) {
+    btn.style.display = 'none';
+    return;
+  }
+
+  btn.style.display = 'flex';
+  if ((state.stars || 0) >= 1000) {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    btn.innerHTML = '🔄 Обменять монеты';
+  } else {
+    btn.disabled = true;
+    btn.style.opacity = '0.55';
+    btn.style.cursor = 'default';
+    btn.innerHTML = 'Минимум 1000 <img src="img/ruble.png" alt="" style="width:18px; height:18px; vertical-align:middle; filter: grayscale(1) brightness(1.15);"> для обмена';
   }
 }
 
