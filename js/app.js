@@ -551,6 +551,12 @@ function logout() {
 window.onload = () => {
   checkStreakReset();
   renderAuthScreen();
+
+  const earnBtn = document.getElementById('earn-star-btn');
+  if (earnBtn) {
+    earnBtn.addEventListener('pointerenter', tryEscapeEarnButton);
+    earnBtn.addEventListener('pointerdown', tryEscapeEarnButton);
+  }
 };
 
 function checkStreakReset() {
