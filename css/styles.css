@@ -692,3 +692,27 @@ html, body {
   cursor: default; /* Убирает курсор-руку (на ПК) */
   opacity: 0.85; /* Слегка бледнее */
 }
+/* ================= КНОПКА КЛИКЕРА ================= */
+#earn-star-btn {
+  width: 30%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: url('../icon.svg') center / contain no-repeat;
+  background-color: transparent;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#earn-star-btn:active {
+  transform: scale(0.94);
+}
+
+#earn-star-btn:disabled {
+  cursor: default;
+  filter: brightness(0.85);
+}
