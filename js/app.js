@@ -368,9 +368,9 @@ function updateEarnButtonPosition() {
   if (daily >= 500 && daily <= 999 && (daily - 500) % 99 === 0) {
     resetMainCoinStyle(btn);
     const colors = [
-      { cls: 'red-coin', start: 'Кликай на красную!', err1: 'Красную-ю-ю!', err2: 'Кра-сну-ю!' },
-      { cls: 'blue-coin', start: 'Кликай на синюю!', err1: 'Синю-ю-ю!', err2: 'Си-ню-ю!' },
-      { cls: 'green-coin', start: 'Кликай на зелёную!', err1: 'Зелёную-ю-ю!', err2: 'Зе-лё-ну-ю!' }
+      { cls: 'red-coin', start: 'Кликай на красную!', err1: 'Красную!', err2: 'Кра-сну-ю!' },
+      { cls: 'blue-coin', start: 'Кликай на синюю!', err1: 'Синюю!', err2: 'Си-ню-ю!' },
+      { cls: 'green-coin', start: 'Кликай на зелёную!', err1: 'Зелёную!', err2: 'Зе-лё-ну-ю!' }
     ];
     // Перемешиваем цвета случайным образом: [0] — целевая монета, [1] и [2] — ложные
     colors.sort(() => Math.random() - 0.5);
