@@ -247,13 +247,6 @@ function hardReset() {
 function renderStarsUsers() {
   const select = document.getElementById('stars-user-select');
   const db = JSON.parse(localStorage.getItem('click_'));
-  sessionStorage.clear();
-  location.href = 'index.html';
-}
-// ================= НАЧИСЛЕНИЕ И СНЯТИЕ МОНЕТ =================
-function renderStarsUsers() {
-  const select = document.getElementById('stars-user-select');
-  const db = JSON.parse(localStorage.getItem('eng_db'));
   if (!select) return;
   
   select.innerHTML = '<option value="">-- Выберите игрока --</option>';
