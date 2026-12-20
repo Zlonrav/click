@@ -705,6 +705,7 @@ html, body {
   transition: transform 0.08s ease, filter 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  max-width: 200px;
 }
 
 #earn-star-btn:active {
