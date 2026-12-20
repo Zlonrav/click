@@ -433,6 +433,7 @@ function handleEarnClick() {
   if (earnCooldown) return;
 
   if (iceHitsLeft > 1) {
+    addStars(1);
     setIceCoin(iceHitsLeft - 1);
     triggerCooldown();
     return;
