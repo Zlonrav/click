@@ -306,7 +306,7 @@ function clearFakeCoins() {
 }
 
 function resetMainCoinStyle(btn) {
-  btn.classList.remove('mini-coin');
+  btn.classList.remove('mini-coin', 'red-coin', 'blue-coin', 'green-coin');
   btn.style.position = '';
   btn.style.left = '';
   btn.style.top = '';
@@ -352,15 +352,64 @@ function updateEarnButtonPosition() {
   clearRedCoin();
   clearIceCoin();
 
-  // 1. До 999 включительно: каждые 99 монет (99, 198, ..., 990) появляется 5 монет
-  if (daily > 0 && daily <= 999 && daily % 99 === 0) {
-    btn.classList.remove('mini-coin');
+  // 1. Диапазон 0 - 499: каждые 99 монет (99, 198, 297, 396, 495) появляется 5 монет
+  if (daily > 0 && daily <= 499 && daily % 99 === 0) {
+    resetMainCoinStyle(btn);
     const size = btn.offsetWidth || 120;
     const pos1 = getRandomCoords(parent, size);
     btn.style.position = 'absolute';
     btn.style.left = pos1.x + 'px';
     btn.style.top = pos1.y + 'px';
     renderFakeCoins(4, parent, size, [pos1], true);
+    return;
+  }
+
+  // 1.5. Диапазон 500 - 999: на 500, 599, 698, 797, 896, 995 появляются 3 цветные монеты
+  if (daily >= 500 && daily <= 999 && (daily - 500) % 99 === 0) {
+    resetMainCoinStyle(btn);
+    const colors = [
+      { cls: 'red-coin', start: 'Кликай на красную!', err1: 'Красную-ю-ю!', err2: 'Кра-сну-ю!' },
+      { cls: 'blue-coin', start: 'Кликай на синюю!', err1: 'Синю-ю-ю!', err2: 'Си-ню-ю!' },
+      { cls: 'green-coin', start: 'Кликай на зелёную!', err1: 'Зелёную-ю-ю!', err2: 'Зе-лё-ну-ю!' }
+    ];
+    // Перемешиваем цвета случайным образом: [0] — целевая монета, [1] и [2] — ложные
+    colors.sort(() => Math.random() - 0.5);
+    const target = colors[0];
+    let wrongCount = 0;
+
+    const size = btn.offsetWidth || 120;
+    const pos1 = getRandomCoords(parent, size);
+    const occupied = [pos1];
+
+    btn.classList.add(target.cls);
+    btn.style.position = 'absolute';
+    btn.style.left = pos1.x + 'px';
+    btn.style.top = pos1.y + 'px';
+
+    const layer = document.getElementById('fake-coins-layer');
+    if (layer) {
+      [colors[1], colors[2]].forEach(c => {
+        const pos = getRandomCoords(parent, size, occupied);
+        occupied.push(pos);
+
+        const fake = document.createElement('button');
+        fake.className = `fake-coin-btn ${c.cls}`;
+        fake.style.position = 'absolute';
+        fake.style.left = pos.x + 'px';
+        fake.style.top = pos.y + 'px';
+
+        fake.onclick = () => {
+          if (earnCooldown) return;
+          wrongCount++;
+          showToast(wrongCount === 1 ? target.err1 : target.err2, 'top');
+          triggerCooldown();
+        };
+
+        layer.appendChild(fake);
+      });
+    }
+
+    showToast(target.start, 'top');
     return;
   }
 
