@@ -102,7 +102,7 @@ let allAchievements = levelList.slice(1).map((lvl, index) => ({
   id: 'lvl_' + index,
   icon: '⭐',
   title: `Звание: ${lvl.name}`,
-  desc: `Достигни ${lvl.stars} звезд`,
+  desc: `Достигни ${lvl.stars} монет`,
   check: (s) => (s.totalStarsEarned || 0) >= lvl.stars
 }));
 
@@ -167,7 +167,7 @@ function checkNewAchievements() {
   });
 }
 
-// ================= КЛИКЕР ЗВЁЗД =================
+// ================= КЛИКЕР МОНЕТ =================
 const EARN_COOLDOWN_MS = 0; // 0 = без задержки; задать мс для включения кулдауна
 let earnCooldown = false;
 
@@ -207,7 +207,7 @@ function addStars(amount) {
     if (state.capBannerShownDate !== today) {
       state.capBannerShownDate = today;
       saveState();
-      showToast("🌟 Дневной лимит звёзд достигнут, молодец! Можешь продолжать обучаться.", 'top');
+      showToast("🌟 Дневной лимит монет достигнут, молодец! Можешь продолжать обучаться.", 'top');
     }
     return;
   }
@@ -224,7 +224,7 @@ function addStars(amount) {
   
   checkNewAchievements();
 
-  // Запускаем анимацию для звездочки в шапке
+  // Запускаем анимацию для монеточки в шапке
   const starEl = document.getElementById('ui-stars');
   if (starEl) {
     starEl.classList.remove('animate-star');
@@ -235,7 +235,7 @@ function addStars(amount) {
   if (state.dailyEarned >= dailyCap && state.capBannerShownDate !== today) {
     state.capBannerShownDate = today;
     saveState();
-    showToast("🌟 Дневной лимит звёзд достигнут, молодец! Можешь продолжать обучаться.", 'top');
+    showToast("🌟 Дневной лимит монет достигнут, молодец! Можешь продолжать обучаться.", 'top');
   }
 }
 

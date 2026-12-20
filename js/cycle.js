@@ -107,7 +107,7 @@ function checkPendingNewCycleToast() {
     state.pendingNewCycleToast = false;
     saveState();
     setTimeout(() => {
-      showToast("🔄 Новый цикл! Звёзды обнулились, но звание осталось.", 'top');
+      showToast("🔄 Новый цикл! Монеты обнулились, но звание осталось.", 'top');
     }, 500);
   }
 }
@@ -156,7 +156,7 @@ function previewExchange() {
 function confirmExchange() {
   const amount = parseInt(document.getElementById('exchange-amount').value);
   if (!amount || amount < 1000) { alert('Минимум 1000 ⭐'); return; }
-  if (amount > (state.stars || 0)) { alert('Недостаточно звёзд'); return; }
+  if (amount > (state.stars || 0)) { alert('Недостаточно монет'); return; }
   if (!canExchangeNow()) { alert('Обмен доступен только в воскресенье с 10:00 до 23:59'); return; }
   const coins = calculateCoins(amount);
   if (!confirm(`Обменять ${amount} ⭐ на ${coins} 🪙?`)) return;

@@ -37,7 +37,7 @@
   
 </div>
 
-<div id="cycle-warning-banner" style="display:none;">⚠️ Последнее воскресенье цикла! Обменяй звёзды до 23:59, иначе они сгорят!</div>
+<div id="cycle-warning-banner" style="display:none;">⚠️ Последнее воскресенье цикла! Обменяй монеты до 23:59, иначе они сгорят!</div>
 
 <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ПИТОМЦА -->
 <div id="pet-selector-modal" class="modal-overlay">
@@ -88,7 +88,7 @@
   </div>
   <!-- 1. ГЛАВНАЯ (ДАШБОРД) -->
   <div id="dashboard-view" class="view" style="display:flex;">
-    <button id="earn-star-btn" onclick="handleEarnClick()" aria-label="Заработать звезду"></button>
+    <button id="earn-star-btn" onclick="handleEarnClick()" aria-label="Заработать монету"></button>
   </div>
 
   <!-- НОВАЯ СТРАНИЦА: ДОСТИЖЕНИЯ -->
@@ -106,7 +106,7 @@
           </span>
           <span id="coins-count" style="font-size:20px; font-weight:bold; color: var(--gold);">0</span>
         </div>
-        <button id="exchange-btn" class="menu-btn" style="display:none; background:#f59e0b; box-shadow: 0 5px 0 #b45309; justify-content:center;" onclick="openExchangeModal()">🔄 Обменять звёзды</button>
+        <button id="exchange-btn" class="menu-btn" style="display:none; background:#f59e0b; box-shadow: 0 5px 0 #b45309; justify-content:center;" onclick="openExchangeModal()">🔄 Обменять монеты</button>
         <div id="exchange-timer" style="text-align:center; font-size:15px; font-weight:bold; margin-top:10px; color:var(--text-muted);"></div>
         <div style="text-align:center; margin-top:10px;">
           <a onclick="openParentMode()" style="color:#666; font-size:12px; cursor:pointer;">🔒</a>
@@ -123,9 +123,9 @@
  <!-- МОДАЛКА ОБМЕНА -->
 <div id="exchange-modal" class="modal-overlay">
   <div class="modal-content">
-    <h2 class="modal-title">Обмен звёзд</h2>
+    <h2 class="modal-title">Обмен монет</h2>
     <p style="text-align:center;">У тебя: <b><span id="exchange-stars">0</span> ⭐</b></p>
-    <input type="number" id="exchange-amount" class="spelling-input" min="1000" step="1" oninput="previewExchange()" placeholder="Сколько звёзд обменять?" style="margin-bottom:10px;">
+    <input type="number" id="exchange-amount" class="spelling-input" min="1000" step="1" oninput="previewExchange()" placeholder="Сколько монет обменять?" style="margin-bottom:10px;">
     <p style="margin:5px 0; text-align:center;">Ставка: <span id="exchange-rate">—</span></p>
     <p style="margin:5px 0; text-align:center; display: flex; justify-content: center; align-items: center; gap: 5px;">
       Получишь: <b><span id="exchange-coins">0</span></b> 

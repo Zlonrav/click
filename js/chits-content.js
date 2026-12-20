@@ -21,15 +21,15 @@ const chitsHTML = `
     <button onclick="saveProfileChanges()" class="btn-blue">Сохранить изменения</button>
   </div>
 
-  <!-- УПРАВЛЕНИЕ ЗВЕЗДАМИ -->
+  <!-- УПРАВЛЕНИЕ МОНЕТАМИ -->
   <div class="card">
-    <h3>⭐ Управление звёздами</h3>
+    <h3>⭐ Управление монетами</h3>
     
     <select id="stars-user-select" style="margin-bottom: 10px;">
       <option value="">-- Выберите игрока --</option>
     </select>
     
-    <input type="number" id="stars-amount" placeholder="Количество звёзд" value="100">
+    <input type="number" id="stars-amount" placeholder="Количество монет" value="100">
     <div style="display: flex; gap: 10px; margin-top: 10px;">
       <button onclick="addCheatStars()" class="btn-green" style="margin: 0; width: 50%;">Начислить</button>
       <button onclick="removeCheatStars()" style="margin: 0; width: 50%; background: #ef4444;">Снять</button>
@@ -113,7 +113,7 @@ const chitsHTML = `
 
   <div class="card">
     <h3>💥 Полный сброс</h3>
-    <p class="desc">Удаляет ВСЁ: звёзды, звания, коины, профили и достижения. Игра начнется с нуля.</p>
+    <p class="desc">Удаляет ВСЁ: монеты, звания, коины, профили и достижения. Игра начнется с нуля.</p>
     <button onclick="hardReset()">Удалить базу и начать заново</button>
   </div>
 
@@ -221,7 +221,7 @@ function saveProfileChanges() {
   renderStarsUsers();
 }
 
-// ================= УПРАВЛЕНИЕ ЗВЕЗДАМИ =================
+// ================= УПРАВЛЕНИЕ МОНЕТАМИ =================
 function addCheatStars() {
   const name = document.getElementById('stars-user-select').value;
   if (!name) { alert("Сначала выберите игрока в списке!"); return; }
@@ -299,14 +299,14 @@ function hardReset() {
   sessionStorage.clear();
   location.href = 'index.html';
 }
-// ================= НАЧИСЛЕНИЕ И СНЯТИЕ ЗВЁЗД =================
+// ================= НАЧИСЛЕНИЕ И СНЯТИЕ МОНЕТ =================
 function renderStarsUsers() {
   const select = document.getElementById('stars-user-select');
   const db = JSON.parse(localStorage.getItem('click_'));
   sessionStorage.clear();
   location.href = 'index.html';
 }
-// ================= НАЧИСЛЕНИЕ И СНЯТИЕ ЗВЁЗД =================
+// ================= НАЧИСЛЕНИЕ И СНЯТИЕ МОНЕТ =================
 function renderStarsUsers() {
   const select = document.getElementById('stars-user-select');
   const db = JSON.parse(localStorage.getItem('eng_db'));
