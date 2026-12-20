@@ -174,6 +174,20 @@ let escapeTimer = null;
 
 let isRedCoin = false;
 let redCoinTimer = null;
+let iceHitsLeft = 0;
+
+function clearIceCoin() {
+  iceHitsLeft = 0;
+  const btn = document.getElementById('earn-star-btn');
+  if (btn) btn.classList.remove('ice-coin-3', 'ice-coin-2', 'ice-coin-1');
+}
+
+function setIceCoin(hits) {
+  clearIceCoin();
+  iceHitsLeft = hits;
+  const btn = document.getElementById('earn-star-btn');
+  if (btn && hits > 0) btn.classList.add(`ice-coin-${hits}`);
+}
 
 function clearRedCoin() {
   isRedCoin = false;
@@ -271,6 +285,7 @@ function updateEarnButtonPosition() {
   const daily = state.dailyEarned || 0;
   clearFakeCoins();
   clearRedCoin();
+  clearIceCoin();
 
   // 1. До 999 включительно: каждые 99 монет (99, 198, ..., 990) появляется 5 монет
   if (daily > 0 && daily <= 999 && daily % 99 === 0) {
@@ -295,6 +310,15 @@ function updateEarnButtonPosition() {
       btn.style.top = pos.y + 'px';
     } else {
       resetMainCoinStyle(btn);
+    }
+    return;
+  }
+
+  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 10%, нужно 3 клика)
+  if (daily >= 1500 && daily < 2000) {
+    resetMainCoinStyle(btn);
+    if (Math.random() < 0.10) {
+      setIceCoin(3);
     }
     return;
   }
@@ -346,6 +370,16 @@ function triggerCooldown() {
 
 function handleEarnClick() {
   if (earnCooldown) return;
+
+  if (iceHitsLeft > 1) {
+    setIceCoin(iceHitsLeft - 1);
+    triggerCooldown();
+    return;
+  }
+
+  if (iceHitsLeft === 1) {
+    clearIceCoin();
+  }
 
   if (isRedCoin) {
     clearRedCoin();
