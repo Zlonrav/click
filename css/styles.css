@@ -692,7 +692,6 @@ html, body {
   cursor: default; /* Убирает курсор-руку (на ПК) */
   opacity: 0.85; /* Слегка бледнее */
 }
-/* ================= КНОПКА КЛИКЕРА ================= */
 #earn-star-btn {
   width: 30%;
   aspect-ratio: 1 / 1;
@@ -704,6 +703,7 @@ html, body {
   background-color: transparent;
   filter: grayscale(1) brightness(1.15);
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.08s ease, filter 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -713,7 +713,7 @@ html, body {
   transform: scale(0.94);
 }
 
-#earn-star-btn:disabled {
+#earn-star-btn.cooldown {
   cursor: default;
   filter: grayscale(1) brightness(0.95);
 }
