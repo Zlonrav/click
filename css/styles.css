@@ -694,7 +694,7 @@ html, body {
 }
 /* ================= КНОПКА КЛИКЕРА ================= */
 #earn-star-btn,
-#fake-star-btn {
+.fake-coin-btn {
   width: 30%;
   max-width: 200px;
   aspect-ratio: 1 / 1;
@@ -713,12 +713,21 @@ html, body {
 }
 
 #earn-star-btn:active,
-#fake-star-btn:active {
+.fake-coin-btn:active {
   transform: scale(0.94);
 }
 
 #earn-star-btn.cooldown,
-#fake-star-btn.cooldown {
+.fake-coin-btn.cooldown {
   cursor: default;
   filter: grayscale(1) brightness(0.95);
+}
+
+#earn-star-btn.mini-coin {
+  width: 5%;
+  max-width: none;
+}
+
+#earn-star-btn.red-coin {
+  filter: sepia(1) saturate(6) hue-rotate(-50deg) brightness(0.95) drop-shadow(0 0 14px rgba(239, 68, 68, 0.85));
 }
