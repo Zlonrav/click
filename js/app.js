@@ -282,7 +282,7 @@ function applyPenalty(amount) {
     state.totalStarsEarned = Math.max(0, (state.totalStarsEarned || 0) - actualLoss);
     saveState();
   }
-  showToast(`💥 Ой! Красная монета: −${amount}`, 'top');
+  showToast(`💥 Бум! Красная монета взорвалась: −${amount}`, 'top');
 }
 
 function getRandomCoords(parent, btnSize, occupied = []) {
