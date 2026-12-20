@@ -176,12 +176,16 @@ let isRedCoin = false;
 let redCoinTimer = null;
 let iceHitsLeft = 0;
 let iceSlideAnimId = null;
+let iceVx = 0;
+let iceVy = 0;
 
 function stopIceSlide() {
   if (iceSlideAnimId) {
     cancelAnimationFrame(iceSlideAnimId);
     iceSlideAnimId = null;
   }
+  iceVx = 0;
+  iceVy = 0;
 }
 
 function startIceSlide() {
@@ -199,11 +203,11 @@ function startIceSlide() {
   btn.style.left = x + 'px';
   btn.style.top = y + 'px';
 
-  // Случайное направление скольжения (скорость ~1.8 px за кадр ≈ 108 px/сек)
+  // Случайное направление скольжения (начальная скорость 1.8 px/кадр)
   const angle = Math.random() * Math.PI * 2;
   const speed = 1.8;
-  let vx = Math.cos(angle) * speed;
-  let vy = Math.sin(angle) * speed;
+  iceVx = Math.cos(angle) * speed;
+  iceVy = Math.sin(angle) * speed;
 
   function step() {
     if (iceHitsLeft <= 0) {
@@ -213,13 +217,13 @@ function startIceSlide() {
     const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
     const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
 
-    x += vx;
-    y += vy;
+    x += iceVx;
+    y += iceVy;
 
-    if (x <= pad) { x = pad; vx = Math.abs(vx); }
-    if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-    if (y <= pad) { y = pad; vy = Math.abs(vy); }
-    if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+    if (x <= pad) { x = pad; iceVx = Math.abs(iceVx); }
+    if (x >= maxX) { x = maxX; iceVx = -Math.abs(iceVx); }
+    if (y <= pad) { y = pad; iceVy = Math.abs(iceVy); }
+    if (y >= maxY) { y = maxY; iceVy = -Math.abs(iceVy); }
 
     btn.style.left = x + 'px';
     btn.style.top = y + 'px';
@@ -434,6 +438,8 @@ function handleEarnClick() {
 
   if (iceHitsLeft > 1) {
     addStars(1);
+    iceVx *= 2;
+    iceVy *= 2;
     setIceCoin(iceHitsLeft - 1);
     triggerCooldown();
     return;
