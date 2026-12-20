@@ -23,16 +23,17 @@ const chitsHTML = `
 
   <!-- УПРАВЛЕНИЕ МОНЕТАМИ -->
   <div class="card">
-    <h3>⭐ Управление монетами</h3>
+    <h3><img src="img/ruble.png" alt="" style="width:20px; height:20px; vertical-align:middle; filter: grayscale(1) brightness(1.15);"> Управление монетами</h3>
     
     <select id="stars-user-select" style="margin-bottom: 10px;">
       <option value="">-- Выберите игрока --</option>
     </select>
     
-    <input type="number" id="stars-amount" placeholder="Количество монет" value="100">
+    <input type="number" id="stars-amount" placeholder="Количество монет" value="100" min="0">
     <div style="display: flex; gap: 10px; margin-top: 10px;">
-      <button onclick="addCheatStars()" class="btn-green" style="margin: 0; width: 50%;">Начислить</button>
-      <button onclick="removeCheatStars()" style="margin: 0; width: 50%; background: #ef4444;">Снять</button>
+      <button onclick="addCheatStars()" class="btn-green" style="margin: 0; flex: 1;">Начислить</button>
+      <button onclick="setCheatStars()" class="btn-blue" style="margin: 0; flex: 1;">Установить</button>
+      <button onclick="removeCheatStars()" class="btn-red" style="margin: 0; flex: 1; background: #ef4444;">Снять</button>
     </div>
   </div>
 
@@ -189,7 +190,28 @@ function addCheatStars() {
   }
   
   localStorage.setItem('click_', JSON.stringify(db));
-  alert(`✅ Игроку "${name}" начислено ${amount} ⭐`);
+  alert(`✅ Игроку "${name}" начислено ${amount}`);
+}
+
+function setCheatStars() {
+  const name = document.getElementById('stars-user-select').value;
+  if (!name) { alert("Сначала выберите игрока в списке!"); return; }
+
+  let db = JSON.parse(localStorage.getItem('click_'));
+  if (!db.profiles[name]) return;
+
+  const amount = parseInt(document.getElementById('stars-amount').value);
+  if (isNaN(amount) || amount < 0) { alert("Введите число 0 или больше!"); return; }
+
+  const profile = db.profiles[name];
+  profile.stars = amount;
+  profile.totalStarsEarned = amount;
+  profile.dailyEarned = Math.min(2500, amount);
+  profile.dailyEarnedDate = new Date().toDateString();
+  profile.capBannerShownDate = null;
+
+  localStorage.setItem('click_', JSON.stringify(db));
+  alert(`✅ Игроку "${name}" установлено ${amount} монет`);
 }
 
 function removeCheatStars() {
