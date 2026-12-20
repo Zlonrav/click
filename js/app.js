@@ -205,7 +205,7 @@ function updateEarnButtonPosition() {
     btn.style.top = pos1.y + 'px';
 
     if (fakeBtn) {
-      if (daily >= 2450) {
+      if (daily >= 2400) {
         fakeBtn.style.display = 'block';
         const pos2 = getRandomCoords(parent, size, pos1);
         fakeBtn.style.position = 'absolute';
