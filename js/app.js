@@ -178,10 +178,10 @@ function handleEarnClick() {
   if (EARN_COOLDOWN_MS > 0) {
     earnCooldown = true;
     const btn = document.getElementById('earn-star-btn');
-    if (btn) btn.disabled = true;
+    if (btn) btn.classList.add('cooldown');
     setTimeout(() => {
       earnCooldown = false;
-      if (btn) btn.disabled = false;
+      if (btn) btn.classList.remove('cooldown');
     }, EARN_COOLDOWN_MS);
   }
 }
@@ -190,11 +190,13 @@ function handleEarnClick() {
 function updateUI() {
   document.getElementById('ui-stars').innerText = state.stars || 0;
   document.getElementById('ui-streak').innerText = state.streak || 0;
-  updatePet();
-  updateLevel();
+  const petModal = document.getElementById('pet-info-modal');
+  if (petModal && petModal.style.display === 'flex') {
+    updatePet();
+    updateLevel();
+  }
   updateCycleBanner();
 }
-
 
 function addStars(amount) {
   resetDailyIfNeeded();
