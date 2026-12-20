@@ -170,26 +170,49 @@ function checkNewAchievements() {
 const EARN_COOLDOWN_MS = 0; // 0 = без задержки; задать мс для включения кулдауна
 let earnCooldown = false;
 
-function updateEarnButtonPosition() {
+let escapeTimer = null;
+
+function moveEarnButtonRandomly() {
   const btn = document.getElementById('earn-star-btn');
   const parent = document.getElementById('dashboard-view');
   if (!btn || !parent) return;
 
+  const pad = 15;
+  const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
+  const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
+  const randX = Math.floor(pad + Math.random() * (maxX - pad));
+  const randY = Math.floor(pad + Math.random() * (maxY - pad));
+
+  btn.style.position = 'absolute';
+  btn.style.left = randX + 'px';
+  btn.style.top = randY + 'px';
+}
+
+function updateEarnButtonPosition() {
+  const btn = document.getElementById('earn-star-btn');
+  if (!btn) return;
+
   const daily = state.dailyEarned || 0;
   if (daily >= 2000 && daily < 2500) {
-    const pad = 15;
-    const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
-    const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
-    const randX = Math.floor(pad + Math.random() * (maxX - pad));
-    const randY = Math.floor(pad + Math.random() * (maxY - pad));
-
-    btn.style.position = 'absolute';
-    btn.style.left = randX + 'px';
-    btn.style.top = randY + 'px';
+    moveEarnButtonRandomly();
   } else {
     btn.style.position = '';
     btn.style.left = '';
     btn.style.top = '';
+  }
+}
+
+function tryEscapeEarnButton() {
+  const daily = state.dailyEarned || 0;
+  if (daily < 2000 || daily >= 2500) return;
+  if (escapeTimer) return;
+
+  // С шансом 65% кнопка отскакивает через 140 мс, оставляя шанс успеть кликнуть
+  if (Math.random() < 0.65) {
+    escapeTimer = setTimeout(() => {
+      moveEarnButtonRandomly();
+      escapeTimer = null;
+    }, 140);
   }
 }
 
