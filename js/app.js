@@ -175,18 +175,79 @@ let escapeTimer = null;
 let isRedCoin = false;
 let redCoinTimer = null;
 let iceHitsLeft = 0;
+let iceSlideAnimId = null;
+
+function stopIceSlide() {
+  if (iceSlideAnimId) {
+    cancelAnimationFrame(iceSlideAnimId);
+    iceSlideAnimId = null;
+  }
+}
+
+function startIceSlide() {
+  stopIceSlide();
+  const btn = document.getElementById('earn-star-btn');
+  const parent = document.getElementById('dashboard-view');
+  if (!btn || !parent) return;
+
+  const pad = 15;
+  const size = btn.offsetWidth || 120;
+  let x = (parent.clientWidth - size) / 2;
+  let y = (parent.clientHeight - size) / 2;
+
+  btn.style.position = 'absolute';
+  btn.style.left = x + 'px';
+  btn.style.top = y + 'px';
+
+  // Случайное направление скольжения (скорость ~1.8 px за кадр ≈ 108 px/сек)
+  const angle = Math.random() * Math.PI * 2;
+  const speed = 1.8;
+  let vx = Math.cos(angle) * speed;
+  let vy = Math.sin(angle) * speed;
+
+  function step() {
+    if (iceHitsLeft <= 0) {
+      iceSlideAnimId = null;
+      return;
+    }
+    const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
+    const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
+
+    x += vx;
+    y += vy;
+
+    if (x <= pad) { x = pad; vx = Math.abs(vx); }
+    if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+    if (y <= pad) { y = pad; vy = Math.abs(vy); }
+    if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+
+    iceSlideAnimId = requestAnimationFrame(step);
+  }
+
+  iceSlideAnimId = requestAnimationFrame(step);
+}
 
 function clearIceCoin() {
+  stopIceSlide();
   iceHitsLeft = 0;
   const btn = document.getElementById('earn-star-btn');
   if (btn) btn.classList.remove('ice-coin-3', 'ice-coin-2', 'ice-coin-1');
 }
 
 function setIceCoin(hits) {
-  clearIceCoin();
+  const wasSliding = iceSlideAnimId !== null;
   iceHitsLeft = hits;
   const btn = document.getElementById('earn-star-btn');
-  if (btn && hits > 0) btn.classList.add(`ice-coin-${hits}`);
+  if (btn) {
+    btn.classList.remove('ice-coin-3', 'ice-coin-2', 'ice-coin-1');
+    if (hits > 0) btn.classList.add(`ice-coin-${hits}`);
+  }
+  if (hits > 0 && !wasSliding) {
+    startIceSlide();
+  }
 }
 
 function clearRedCoin() {
@@ -314,16 +375,16 @@ function updateEarnButtonPosition() {
     return;
   }
 
-  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 10%, нужно 3 клика)
+  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 5%, скользит по экрану, нужно 3 клика)
   if (daily >= 1500 && daily < 2000) {
     resetMainCoinStyle(btn);
-    if (Math.random() < 0.10) {
+    if (Math.random() < 0.05) {
       setIceCoin(3);
     }
     return;
   }
 
-  // 3. Диапазон 2000 - 2399: убегание + шанс 25% стать красной на 1.5 сек
+  // 3. Диапазон 2000 - 2399: убегание + шанс 10% стать красной на 1.5 сек
   if (daily >= 2000 && daily < 2400) {
     btn.classList.remove('mini-coin');
     const size = btn.offsetWidth || 120;
@@ -332,7 +393,7 @@ function updateEarnButtonPosition() {
     btn.style.left = pos.x + 'px';
     btn.style.top = pos.y + 'px';
 
-    if (Math.random() < 0.25) {
+    if (Math.random() < 0.10) {
       activateRedCoin();
     }
     return;
