@@ -19,10 +19,8 @@
 <!-- Верхняя панель -->
 <div class="top-bar">
   <div style="display:flex; align-items:center; gap:15px;">
-    <button onclick="goHome()" style="background:none; border:none; font-size:24px; cursor:pointer;">🏠</button>
     <div class="top-stats">
-      <div class="stat-item"><img src="img/ruble.png" alt="коп." style="width:18px; height:18px; vertical-align:middle; filter: grayscale(1) brightness(1.15);">
- <span id="ui-stars">0</span></div>
+      <div class="stat-item"><img src="img/ruble.png" alt="коп." style="width:18px; height:18px; vertical-align:middle; filter: grayscale(1) brightness(1.15);"> <span id="ui-stars">0</span></div>
       <div class="stat-item">🔥 <span id="ui-streak">0</span></div>
     </div>
   </div>
@@ -32,11 +30,10 @@
     <div id="top-bar-avatar" onclick="openPetInfoModal()" style="font-size: 24px; cursor: pointer; line-height: 1;" title="Профиль">🐲</div>
     <!-- Кнопка достижений -->
     <button onclick="openAchievements()" style="background:none; border:none; font-size:24px; cursor:pointer;" title="Достижения">🏆</button>
-    <!-- Кнопка смены игрока -->
-    <button onclick="logout()" style="background:none; border:none; font-size:24px; cursor:pointer;" title="Сменить игрока">👥</button>
   </div>
   
 </div>
+
 
 <div id="cycle-warning-banner" style="display:none;">⚠️ Последнее воскресенье цикла! Обменяй монеты до 23:59, иначе они сгорят!</div>
 
