@@ -8,16 +8,10 @@
   "description": "Click money",
   "icons": [
     {
-      "src": "./img/ruble.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./img/ruble.png",
+      "src": "./img/ruble.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
