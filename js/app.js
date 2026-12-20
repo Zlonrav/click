@@ -172,64 +172,83 @@ let earnCooldown = false;
 
 let escapeTimer = null;
 
-function moveEarnButtonRandomly() {
-  const btn = document.getElementById('earn-star-btn');
-  const parent = document.getElementById('dashboard-view');
-  if (!btn || !parent) return;
-
+function getRandomCoords(parent, btnSize, excludePos = null) {
   const pad = 15;
-  const maxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
-  const maxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
-  const randX = Math.floor(pad + Math.random() * (maxX - pad));
-  const randY = Math.floor(pad + Math.random() * (maxY - pad));
+  const maxX = Math.max(pad, parent.clientWidth - btnSize - pad);
+  const maxY = Math.max(pad, parent.clientHeight - btnSize - pad);
 
-  btn.style.position = 'absolute';
-  btn.style.left = randX + 'px';
-  btn.style.top = randY + 'px';
+  let x = pad, y = pad;
+  // Делаем до 15 попыток, чтобы вторая монета не наложилась на первую
+  for (let i = 0; i < 15; i++) {
+    x = Math.floor(pad + Math.random() * (maxX - pad));
+    y = Math.floor(pad + Math.random() * (maxY - pad));
+    if (!excludePos) break;
+    const dist = Math.hypot(x - excludePos.x, y - excludePos.y);
+    if (dist > btnSize * 1.1) break;
+  }
+  return { x, y };
 }
 
 function updateEarnButtonPosition() {
   const btn = document.getElementById('earn-star-btn');
-  if (!btn) return;
+  const fakeBtn = document.getElementById('fake-star-btn');
+  const parent = document.getElementById('dashboard-view');
+  if (!btn || !parent) return;
 
   const daily = state.dailyEarned || 0;
+
   if (daily >= 2000 && daily < 2500) {
-    moveEarnButtonRandomly();
+    const size = btn.offsetWidth || 120;
+    const pos1 = getRandomCoords(parent, size);
+    btn.style.position = 'absolute';
+    btn.style.left = pos1.x + 'px';
+    btn.style.top = pos1.y + 'px';
+
+    if (fakeBtn) {
+      if (daily >= 2450) {
+        fakeBtn.style.display = 'block';
+        const pos2 = getRandomCoords(parent, size, pos1);
+        fakeBtn.style.position = 'absolute';
+        fakeBtn.style.left = pos2.x + 'px';
+        fakeBtn.style.top = pos2.y + 'px';
+      } else {
+        fakeBtn.style.display = 'none';
+      }
+    }
   } else {
     btn.style.position = '';
     btn.style.left = '';
     btn.style.top = '';
+    if (fakeBtn) fakeBtn.style.display = 'none';
   }
 }
 
-function tryEscapeEarnButton() {
-  const daily = state.dailyEarned || 0;
-  if (daily < 2000 || daily >= 2500) return;
-  if (escapeTimer) return;
-
-  // С шансом 65% кнопка отскакивает через 140 мс, оставляя шанс успеть кликнуть
-  if (Math.random() < 0.65) {
-    escapeTimer = setTimeout(() => {
-      moveEarnButtonRandomly();
-      escapeTimer = null;
-    }, 140);
-  }
+function triggerCooldown() {
+  if (EARN_COOLDOWN_MS <= 0) return;
+  earnCooldown = true;
+  const btn = document.getElementById('earn-star-btn');
+  const fakeBtn = document.getElementById('fake-star-btn');
+  if (btn) btn.classList.add('cooldown');
+  if (fakeBtn) fakeBtn.classList.add('cooldown');
+  setTimeout(() => {
+    earnCooldown = false;
+    if (btn) btn.classList.remove('cooldown');
+    if (fakeBtn) fakeBtn.classList.remove('cooldown');
+  }, EARN_COOLDOWN_MS);
 }
 
 function handleEarnClick() {
   if (earnCooldown) return;
   addStars(1);
   updateEarnButtonPosition();
+  triggerCooldown();
+}
 
-  if (EARN_COOLDOWN_MS > 0) {
-    earnCooldown = true;
-    const btn = document.getElementById('earn-star-btn');
-    if (btn) btn.classList.add('cooldown');
-    setTimeout(() => {
-      earnCooldown = false;
-      if (btn) btn.classList.remove('cooldown');
-    }, EARN_COOLDOWN_MS);
-  }
+function handleFakeClick() {
+  if (earnCooldown) return;
+  // Монета не начисляется, но обе монеты меняют место
+  updateEarnButtonPosition();
+  triggerCooldown();
 }
 
 // ================= УТИЛИТЫ =================
@@ -551,12 +570,6 @@ function logout() {
 window.onload = () => {
   checkStreakReset();
   renderAuthScreen();
-
-  const earnBtn = document.getElementById('earn-star-btn');
-  if (earnBtn) {
-    earnBtn.addEventListener('pointerenter', tryEscapeEarnButton);
-    earnBtn.addEventListener('pointerdown', tryEscapeEarnButton);
-  }
 };
 
 function checkStreakReset() {
