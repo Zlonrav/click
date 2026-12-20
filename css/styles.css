@@ -704,7 +704,7 @@ html, body {
   filter: grayscale(1) brightness(1.15);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.08s ease, filter 0.15s ease;
+  transition: transform 0.08s ease, filter 0.15s ease, left 0.18s ease-out, top 0.18s ease-out;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   max-width: 200px;
