@@ -196,8 +196,9 @@ function startIceSlide() {
 
   const pad = 15;
   const size = btn.offsetWidth || 120;
-  let x = (parent.clientWidth - size) / 2;
-  let y = (parent.clientHeight - size) / 2;
+  const startPos = getRandomCoords(parent, size);
+  let x = startPos.x;
+  let y = startPos.y;
 
   btn.style.position = 'absolute';
   btn.style.left = x + 'px';
@@ -352,20 +353,28 @@ function updateEarnButtonPosition() {
   clearRedCoin();
   clearIceCoin();
 
-  // 1. Диапазон 0 - 499: каждые 99 монет (99, 198, 297, 396, 495) появляется 5 монет
-  if (daily > 0 && daily <= 499 && daily % 99 === 0) {
-    resetMainCoinStyle(btn);
-    const size = btn.offsetWidth || 120;
-    const pos1 = getRandomCoords(parent, size);
-    btn.style.position = 'absolute';
-    btn.style.left = pos1.x + 'px';
-    btn.style.top = pos1.y + 'px';
-    renderFakeCoins(4, parent, size, [pos1], true);
+  // 1. Диапазон 0 - 499: с шансом 10% появляется 5 монет
+  if (daily > 0 && daily <= 499) {
+    if (Math.random() < 0.10) {
+      resetMainCoinStyle(btn);
+      const size = btn.offsetWidth || 120;
+      const pos1 = getRandomCoords(parent, size);
+      btn.style.position = 'absolute';
+      btn.style.left = pos1.x + 'px';
+      btn.style.top = pos1.y + 'px';
+      renderFakeCoins(4, parent, size, [pos1], true);
+    } else {
+      resetMainCoinStyle(btn);
+    }
     return;
   }
 
-  // 1.5. Диапазон 500 - 999: на 500, 599, 698, 797, 896, 995 появляются 3 цветные монеты
-  if (daily >= 500 && daily <= 999 && (daily - 500) % 99 === 0) {
+  // 1.5. Диапазон 500 - 999: с шансом 10% появляются 3 цветные монеты
+  if (daily >= 500 && daily <= 999) {
+    if (Math.random() >= 0.10) {
+      resetMainCoinStyle(btn);
+      return;
+    }
     resetMainCoinStyle(btn);
     const colors = [
       { cls: 'red-coin', start: 'Кликай на красную!', err1: 'Красную!', err2: 'Кра-сну-ю!' },
@@ -428,10 +437,10 @@ function updateEarnButtonPosition() {
     return;
   }
 
-  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 5%, скользит по экрану, нужно 3 клика)
+  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 10%, скользит по экрану, нужно 3 клика)
   if (daily >= 1500 && daily < 2000) {
     resetMainCoinStyle(btn);
-    if (Math.random() < 0.05) {
+    if (Math.random() < 0.10) {
       setIceCoin(3);
     }
     return;
