@@ -172,81 +172,190 @@ let earnCooldown = false;
 
 let escapeTimer = null;
 
-function getRandomCoords(parent, btnSize, excludePos = null) {
+let isRedCoin = false;
+let redCoinTimer = null;
+
+function clearRedCoin() {
+  isRedCoin = false;
+  if (redCoinTimer) {
+    clearTimeout(redCoinTimer);
+    redCoinTimer = null;
+  }
+  const btn = document.getElementById('earn-star-btn');
+  if (btn) btn.classList.remove('red-coin');
+}
+
+function activateRedCoin() {
+  clearRedCoin();
+  isRedCoin = true;
+  const btn = document.getElementById('earn-star-btn');
+  if (btn) btn.classList.add('red-coin');
+  redCoinTimer = setTimeout(() => {
+    clearRedCoin();
+  }, 1500);
+}
+
+function applyPenalty(amount) {
+  const actualLoss = Math.min(amount, state.dailyEarned || 0, state.stars || 0);
+  if (actualLoss > 0) {
+    state.dailyEarned = Math.max(0, (state.dailyEarned || 0) - actualLoss);
+    state.stars = Math.max(0, (state.stars || 0) - actualLoss);
+    state.totalStarsEarned = Math.max(0, (state.totalStarsEarned || 0) - actualLoss);
+    saveState();
+  }
+  showToast(`💥 Ой! Красная монета: −${amount}`, 'top');
+}
+
+function getRandomCoords(parent, btnSize, occupied = []) {
   const pad = 15;
   const maxX = Math.max(pad, parent.clientWidth - btnSize - pad);
   const maxY = Math.max(pad, parent.clientHeight - btnSize - pad);
 
   let x = pad, y = pad;
-  // Делаем до 15 попыток, чтобы вторая монета не наложилась на первую
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 30; i++) {
     x = Math.floor(pad + Math.random() * (maxX - pad));
     y = Math.floor(pad + Math.random() * (maxY - pad));
-    if (!excludePos) break;
-    const dist = Math.hypot(x - excludePos.x, y - excludePos.y);
-    if (dist > btnSize * 1.1) break;
+    const overlaps = occupied.some(p => Math.hypot(x - p.x, y - p.y) < btnSize * 1.15);
+    if (!overlaps) break;
   }
   return { x, y };
 }
 
+function clearFakeCoins() {
+  const layer = document.getElementById('fake-coins-layer');
+  if (layer) layer.innerHTML = '';
+}
+
+function resetMainCoinStyle(btn) {
+  btn.classList.remove('mini-coin');
+  btn.style.position = '';
+  btn.style.left = '';
+  btn.style.top = '';
+}
+
+function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
+  const layer = document.getElementById('fake-coins-layer');
+  if (!layer) return;
+  layer.innerHTML = '';
+
+  for (let i = 0; i < count; i++) {
+    const pos = getRandomCoords(parent, size, occupied);
+    occupied.push(pos);
+
+    const fake = document.createElement('button');
+    fake.className = 'fake-coin-btn';
+    fake.setAttribute('aria-label', 'Фальшивая монета');
+    fake.style.position = 'absolute';
+    fake.style.left = pos.x + 'px';
+    fake.style.top = pos.y + 'px';
+
+    fake.onclick = () => {
+      if (earnCooldown) return;
+      if (vanishOnly) {
+        fake.remove();
+      } else {
+        updateEarnButtonPosition();
+      }
+      triggerCooldown();
+    };
+
+    layer.appendChild(fake);
+  }
+}
+
 function updateEarnButtonPosition() {
   const btn = document.getElementById('earn-star-btn');
-  const fakeBtn = document.getElementById('fake-star-btn');
   const parent = document.getElementById('dashboard-view');
   if (!btn || !parent) return;
 
   const daily = state.dailyEarned || 0;
+  clearFakeCoins();
+  clearRedCoin();
 
-  if (daily >= 2000 && daily < 2500) {
+  // 1. До 999 включительно: каждые 99 монет (99, 198, ..., 990) появляется 5 монет
+  if (daily > 0 && daily <= 999 && daily % 99 === 0) {
+    btn.classList.remove('mini-coin');
     const size = btn.offsetWidth || 120;
     const pos1 = getRandomCoords(parent, size);
     btn.style.position = 'absolute';
     btn.style.left = pos1.x + 'px';
     btn.style.top = pos1.y + 'px';
-
-    if (fakeBtn) {
-      if (daily >= 2400) {
-        fakeBtn.style.display = 'block';
-        const pos2 = getRandomCoords(parent, size, pos1);
-        fakeBtn.style.position = 'absolute';
-        fakeBtn.style.left = pos2.x + 'px';
-        fakeBtn.style.top = pos2.y + 'px';
-      } else {
-        fakeBtn.style.display = 'none';
-      }
-    }
-  } else {
-    btn.style.position = '';
-    btn.style.left = '';
-    btn.style.top = '';
-    if (fakeBtn) fakeBtn.style.display = 'none';
+    renderFakeCoins(4, parent, size, [pos1], true);
+    return;
   }
+
+  // 2. Диапазон 1000 - 1499: с шансом 10% монета уменьшается до 5% и смещается
+  if (daily >= 1000 && daily < 1500) {
+    if (Math.random() < 0.10) {
+      btn.classList.add('mini-coin');
+      const size = btn.offsetWidth || Math.max(18, Math.round(parent.clientWidth * 0.05));
+      const pos = getRandomCoords(parent, size);
+      btn.style.position = 'absolute';
+      btn.style.left = pos.x + 'px';
+      btn.style.top = pos.y + 'px';
+    } else {
+      resetMainCoinStyle(btn);
+    }
+    return;
+  }
+
+  // 3. Диапазон 2000 - 2399: убегание + шанс 25% стать красной на 1.5 сек
+  if (daily >= 2000 && daily < 2400) {
+    btn.classList.remove('mini-coin');
+    const size = btn.offsetWidth || 120;
+    const pos = getRandomCoords(parent, size);
+    btn.style.position = 'absolute';
+    btn.style.left = pos.x + 'px';
+    btn.style.top = pos.y + 'px';
+
+    if (Math.random() < 0.25) {
+      activateRedCoin();
+    }
+    return;
+  }
+
+  // 4. Диапазон 2400 - 2499: 2 убегающие монеты (настоящая и фальшивая)
+  if (daily >= 2400 && daily < 2500) {
+    btn.classList.remove('mini-coin');
+    const size = btn.offsetWidth || 120;
+    const pos1 = getRandomCoords(parent, size);
+    btn.style.position = 'absolute';
+    btn.style.left = pos1.x + 'px';
+    btn.style.top = pos1.y + 'px';
+    renderFakeCoins(1, parent, size, [pos1], false);
+    return;
+  }
+
+  // Обычный режим (центр экрана)
+  resetMainCoinStyle(btn);
 }
 
 function triggerCooldown() {
   if (EARN_COOLDOWN_MS <= 0) return;
   earnCooldown = true;
   const btn = document.getElementById('earn-star-btn');
-  const fakeBtn = document.getElementById('fake-star-btn');
+  const fakes = document.querySelectorAll('.fake-coin-btn');
   if (btn) btn.classList.add('cooldown');
-  if (fakeBtn) fakeBtn.classList.add('cooldown');
+  fakes.forEach(f => f.classList.add('cooldown'));
   setTimeout(() => {
     earnCooldown = false;
     if (btn) btn.classList.remove('cooldown');
-    if (fakeBtn) fakeBtn.classList.remove('cooldown');
+    fakes.forEach(f => f.classList.remove('cooldown'));
   }, EARN_COOLDOWN_MS);
 }
 
 function handleEarnClick() {
   if (earnCooldown) return;
-  addStars(1);
-  updateEarnButtonPosition();
-  triggerCooldown();
-}
 
-function handleFakeClick() {
-  if (earnCooldown) return;
-  // Монета не начисляется, но обе монеты меняют место
+  if (isRedCoin) {
+    clearRedCoin();
+    applyPenalty(5);
+    updateEarnButtonPosition();
+    triggerCooldown();
+    return;
+  }
+
+  addStars(1);
   updateEarnButtonPosition();
   triggerCooldown();
 }
@@ -286,9 +395,6 @@ function addStars(amount) {
 
   checkDailyProgress();
   saveState();
-  
-  // --- УДАЛЕНА СТРОКА showToast(`+${actualAmount} ⭐`, 'bottom'); ---
-  
   checkNewAchievements();
 
   // Запускаем анимацию для монеточки в шапке
