@@ -19,8 +19,6 @@
 html, body {
   margin: 0; padding: 0;
   background-color: var(--bg-color);
-  background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 40%),
-                    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%);
   font-family: Arial, "Segoe UI", sans-serif;
   color: var(--text-main);
   height: 100%; overflow: hidden;
