@@ -177,5 +177,21 @@
 <script src="js/pet.js"></script>
 <script src="js/cycle.js"></script>
 <script src="js/parent.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      const askVersion = () => {
+        const sw = reg.active || reg.installing || reg.waiting;
+        if (sw) sw.postMessage({ type: 'GET_VERSION' });
+      };
+      askVersion();
+      reg.addEventListener('updatefound', () => {
+        if (reg.installing) {
+          reg.installing.addEventListener('statechange', askVersion);
+        }
+      });
+    });
+  }
+</script>
 </body>
 </html>
