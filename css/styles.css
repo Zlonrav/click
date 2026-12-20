@@ -469,6 +469,8 @@ html, body {
 /* Центрируем меню на главном экране, так как карточку питомца убрали */
 #dashboard-view {
   justify-content: center;
+  position: relative;
+  overflow: hidden;
 }
 /* Модалка выбора питомца должна быть выше модалки профиля */
 #pet-selector-modal {
@@ -715,7 +717,4 @@ html, body {
 #earn-star-btn.cooldown {
   cursor: default;
   filter: grayscale(1) brightness(0.95);
-}
-#dashboard-view {
-  justify-content: center;
 }
