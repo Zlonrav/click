@@ -13,6 +13,7 @@ const urlsToCache = [
   './save.html',
   './load.html',
   './cheats.html',
+  './js/cheats.js',
   './img/ruble.png'
 ];
 
