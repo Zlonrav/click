@@ -566,10 +566,38 @@ function logout() {
   renderAuthScreen();
 }
 
+function showSwVersion() {
+  const el = document.getElementById('app-version');
+  if (!el) return;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.data && event.data.type === 'VERSION') {
+        el.innerText = event.data.version;
+      }
+    });
+
+    navigator.serviceWorker.ready.then(reg => {
+      if (reg.active) {
+        reg.active.postMessage({ type: 'GET_VERSION' });
+      }
+    });
+  }
+
+  if ('caches' in window) {
+    caches.keys().then(keys => {
+      if (keys.length && !el.innerText) {
+        el.innerText = keys[keys.length - 1];
+      }
+    });
+  }
+}
+
 // ================= ИНИЦИАЛИЗАЦИЯ =================
 window.onload = () => {
   checkStreakReset();
   renderAuthScreen();
+  showSwVersion();
 };
 
 function checkStreakReset() {
