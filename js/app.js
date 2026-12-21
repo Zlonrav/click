@@ -331,11 +331,11 @@ function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
 
     fake.onclick = () => {
       if (earnCooldown) return;
-      addStars(1); // <-- Начисляем монету при клике по фальшивой
       if (vanishOnly) {
+        addStars(1); // +1 только в режиме «5 монет» (0–499)
         fake.remove();
       } else {
-        updateEarnButtonPosition();
+        updateEarnButtonPosition(); // В режиме «Двойник» (2400–2499) просто меняем позиции без +1
       }
       triggerCooldown();
     };
@@ -586,12 +586,21 @@ function showToast(text, position = 'top') {
   }, 2500);
 }
 
+function getDaysWord(number) {
+  const n = Math.abs(number) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return 'дней';
+  if (n1 > 1 && n1 < 5) return 'дня';
+  if (n1 === 1) return 'день';
+  return 'дней';
+}
+
 function checkDailyProgress() {
   const today = new Date().toDateString();
   if ((state.dailyEarned || 0) >= 500 && state.streakCountedDate !== today) {
     state.streakCountedDate = today;
     state.streak = (state.streak || 0) + 1;
-    showToast(`🔥 Огонь! Ты кликаешь ${state.streak} дней подряд!`, 'top');
+    showToast(`🔥 Огонь! Ты кликаешь ${state.streak} ${getDaysWord(state.streak)} подряд!`, 'top');
   }
 }
 
