@@ -331,6 +331,7 @@ function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
 
     fake.onclick = () => {
       if (earnCooldown) return;
+      addStars(1); // <-- Начисляем монету при клике по фальшивой
       if (vanishOnly) {
         fake.remove();
       } else {
