@@ -25,7 +25,31 @@ function ensureStateDefaults() {
   if (state.lastExchangeDate === undefined) state.lastExchangeDate = null;
   if (!state.streakCountedDate && state.lastDate) state.streakCountedDate = state.lastDate;
   if (!state.achievements) state.achievements = [];
+  if (!state.dailyStats) state.dailyStats = {}; // { "2026-12-21": { earned: 0, activeMs: 0 } }
+  cleanupOldDailyStats();
   saveState();
+}
+
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function cleanupOldDailyStats() {
+  if (!state.dailyStats) return;
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - 30);
+
+  for (const dateKey in state.dailyStats) {
+    const entryDate = new Date(dateKey + 'T00:00:00');
+    if (isNaN(entryDate.getTime()) || entryDate < cutoff) {
+      delete state.dailyStats[dateKey];
+    }
+  }
 }
 
 function resetDailyIfNeeded() {
@@ -167,7 +191,7 @@ function checkNewAchievements() {
 }
 
 // ================= КЛИКЕР МОНЕТ =================
-const EARN_COOLDOWN_MS = 0; // 0 = без задержки; задать мс для включения кулдауна
+const EARN_COOLDOWN_MS = 250; // 0 = без задержки; задать мс для включения кулдауна
 let earnCooldown = false;
 
 let escapeTimer = null;
@@ -368,14 +392,43 @@ function startGravityCoin() {
   const pad = 15;
   const size = btn.offsetWidth || 120;
   const maxX = Math.max(pad, parent.clientWidth - size - pad);
+  const maxY = Math.max(pad, parent.clientHeight - size - pad);
 
-  // Старт из верхней части экрана со случайным горизонтальным импульсом
-  let x = Math.floor(pad + Math.random() * (maxX - pad));
-  let y = pad + 10;
-  let vx = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.5);
+  const dirs = ['down', 'up', 'left', 'right'];
+  const dir = dirs[Math.floor(Math.random() * dirs.length)];
+
+  const g = 0.45;      // Ускорение гравитации
+  const bounce = 0.80; // Затухание отскока
+  const tangentSpeed = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.5);
+
+  let x = pad;
+  let y = pad;
+  let vx = 0;
   let vy = 0;
-  const gravity = 0.45; // Ускорение падения
-  const bounce = 0.80;  // Затухание высоты отскока
+  let gx = 0;
+  let gy = 0;
+
+  if (dir === 'down') {
+    x = Math.floor(pad + Math.random() * (maxX - pad));
+    y = pad + 10;
+    vx = tangentSpeed;
+    gy = g;
+  } else if (dir === 'up') {
+    x = Math.floor(pad + Math.random() * (maxX - pad));
+    y = Math.max(pad, maxY - 10);
+    vx = tangentSpeed;
+    gy = -g;
+  } else if (dir === 'left') {
+    x = Math.max(pad, maxX - 10);
+    y = Math.floor(pad + Math.random() * (maxY - pad));
+    vy = tangentSpeed;
+    gx = -g;
+  } else if (dir === 'right') {
+    x = pad + 10;
+    y = Math.floor(pad + Math.random() * (maxY - pad));
+    vy = tangentSpeed;
+    gx = g;
+  }
 
   btn.style.position = 'absolute';
   btn.style.left = x + 'px';
@@ -390,27 +443,52 @@ function startGravityCoin() {
     const curMaxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
     const curMaxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
 
-    vy += gravity;
+    vx += gx;
+    vy += gy;
     x += vx;
     y += vy;
 
-    // Отскок от боковых стен
-    if (x <= pad) { x = pad; vx = Math.abs(vx); }
-    if (x >= curMaxX) { x = curMaxX; vx = -Math.abs(vx); }
+    // Вертикальная гравитация (вниз или вверх)
+    if (dir === 'down' || dir === 'up') {
+      if (x <= pad) { x = pad; vx = Math.abs(vx); }
+      if (x >= curMaxX) { x = curMaxX; vx = -Math.abs(vx); }
 
-    // Отскок от пола с затуханием, затем плавная остановка на дне
-    if (y >= curMaxY) {
-      y = curMaxY;
-      vy = -vy * bounce;
-      vx *= 0.94;
+      const hitFloor = dir === 'down' && y >= curMaxY;
+      const hitCeiling = dir === 'up' && y <= pad;
 
-      if (Math.abs(vy) < 1.5) {
-        vy = 0;
-        vx = 0;
-        btn.style.left = x + 'px';
-        btn.style.top = y + 'px';
-        gravityAnimId = null; // Останавливаем анимацию, но монета остаётся лежать на дне
-        return;
+      if (hitFloor || hitCeiling) {
+        y = hitFloor ? curMaxY : pad;
+        vy = -vy * bounce;
+        vx *= 0.94;
+
+        if (Math.abs(vy) < 1.5) {
+          btn.style.left = x + 'px';
+          btn.style.top = y + 'px';
+          gravityAnimId = null;
+          return;
+        }
+      }
+    }
+
+    // Горизонтальная гравитация (влево или вправо)
+    if (dir === 'left' || dir === 'right') {
+      if (y <= pad) { y = pad; vy = Math.abs(vy); }
+      if (y >= curMaxY) { y = curMaxY; vy = -Math.abs(vy); }
+
+      const hitLeft = dir === 'left' && x <= pad;
+      const hitRight = dir === 'right' && x >= curMaxX;
+
+      if (hitLeft || hitRight) {
+        x = hitLeft ? pad : curMaxX;
+        vx = -vx * bounce;
+        vy *= 0.94;
+
+        if (Math.abs(vx) < 1.5) {
+          btn.style.left = x + 'px';
+          btn.style.top = y + 'px';
+          gravityAnimId = null;
+          return;
+        }
       }
     }
 
@@ -456,12 +534,40 @@ function activateRedCoin() {
   }, 1500);
 }
 
+let lastClickTimestamp = 0;
+const MAX_IDLE_GAP_MS = 15000;
+
+function recordDailyActivity(earnedDelta = 0) {
+  if (!state.petName) return;
+  if (!state.dailyStats) state.dailyStats = {};
+
+  const key = getTodayKey();
+  if (!state.dailyStats[key]) {
+    cleanupOldDailyStats();
+    state.dailyStats[key] = { earned: 0, activeMs: 0 };
+  }
+
+  const now = Date.now();
+  if (lastClickTimestamp > 0) {
+    const gap = now - lastClickTimestamp;
+    if (gap > 0 && gap <= MAX_IDLE_GAP_MS) {
+      state.dailyStats[key].activeMs += gap;
+    }
+  }
+  lastClickTimestamp = now;
+
+  if (earnedDelta !== 0) {
+    state.dailyStats[key].earned = Math.max(0, (state.dailyStats[key].earned || 0) + earnedDelta);
+  }
+}
+
 function applyPenalty(amount) {
   const actualLoss = Math.min(amount, state.dailyEarned || 0, state.stars || 0);
   if (actualLoss > 0) {
     state.dailyEarned = Math.max(0, (state.dailyEarned || 0) - actualLoss);
     state.stars = Math.max(0, (state.stars || 0) - actualLoss);
     state.totalStarsEarned = Math.max(0, (state.totalStarsEarned || 0) - actualLoss);
+    recordDailyActivity(-actualLoss);
     saveState();
   }
   showToast(`💥 Бум! Красная! −${amount} монет.`, 'top');
@@ -775,6 +881,7 @@ function updateEarnButtonPosition() {
 }
 
 function triggerCooldown() {
+  recordDailyActivity(0);
   if (EARN_COOLDOWN_MS <= 0) return;
   earnCooldown = true;
   const btn = document.getElementById('earn-star-btn');
@@ -860,6 +967,7 @@ function addStars(amount) {
   state.dailyEarned = dailyEarned + actualAmount;
   state.totalStarsEarned = (state.totalStarsEarned || 0) + actualAmount;
   state.stars = Math.min(60000, (state.stars || 0) + actualAmount);
+  recordDailyActivity(actualAmount);
 
   checkDailyProgress();
   saveState();

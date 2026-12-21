@@ -37,6 +37,15 @@ const chitsHTML = `
     </div>
   </div>
 
+  <div class="card" style="border-color: #10b981;">
+    <h3 style="color: #34d399;">📊 Статистика за 30 дней</h3>
+    <p class="desc">Количество собранных монет и чистое время игры по дням (хранится 30 дней).</p>
+    <select id="stats-user-select" onchange="renderDailyStats()" style="margin-bottom: 10px;">
+      <option value="">-- Выберите игрока --</option>
+    </select>
+    <div id="cheat-daily-stats" style="display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto;"></div>
+  </div>
+
   <div class="card">
     <h3>💾 Сохранение / Загрузка</h3>
     <p class="desc">Быстрый переход на страницы переноса прогресса.</p>
@@ -70,8 +79,8 @@ function initChitsUI() {
   renderCheatProfiles();
   renderEditProfiles();
   renderStarsUsers();
+  renderStatsUsers();
 }
-
 
 // ================= УПРАВЛЕНИЕ ПРОФИЛЯМИ =================
 function renderCheatProfiles() {
@@ -101,6 +110,7 @@ function deleteCheatProfile(name) {
     renderCheatProfiles();
     renderEditProfiles();
     renderStarsUsers(); 
+	renderStatsUsers();
   }
 }
 
@@ -164,6 +174,7 @@ function saveProfileChanges() {
   renderCheatProfiles();
   renderEditProfiles();
   renderStarsUsers();
+  renderStatsUsers();
 }
 
 // ================= УПРАВЛЕНИЕ МОНЕТАМИ =================
@@ -292,4 +303,82 @@ function saveNeptuneTestMode() {
   if (!data) return;
   data.profile.neptuneTestMode = document.getElementById('neptune-test-mode').checked;
   saveState(data.db);
+}
+
+// ================= СТАТИСТИКА ЗА 30 ДНЕЙ =================
+function formatDuration(ms) {
+  const totalSec = Math.floor((ms || 0) / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+
+  if (hours > 0) return `${hours} ч ${mins} мин ${secs} сек`;
+  if (mins > 0) return `${mins} мин ${secs} сек`;
+  return `${secs} сек`;
+}
+
+function formatDateRu(isoKey) {
+  const [y, m, d] = isoKey.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function renderStatsUsers() {
+  const select = document.getElementById('stats-user-select');
+  const db = JSON.parse(localStorage.getItem('click_'));
+  if (!select) return;
+
+  select.innerHTML = '<option value="">-- Выберите игрока --</option>';
+  if (!db || !db.profiles) return;
+
+  for (const name in db.profiles) {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.innerText = name;
+    select.appendChild(opt);
+  }
+
+  if (db.lastActive && db.profiles[db.lastActive]) {
+    select.value = db.lastActive;
+  }
+  renderDailyStats();
+}
+
+function renderDailyStats() {
+  const container = document.getElementById('cheat-daily-stats');
+  const name = document.getElementById('stats-user-select')?.value;
+  if (!container) return;
+
+  if (!name) {
+    container.innerHTML = '<span style="color: #aaa;">Выберите игрока из списка.</span>';
+    return;
+  }
+
+  const db = JSON.parse(localStorage.getItem('click_'));
+  const profile = db?.profiles?.[name];
+  const stats = profile?.dailyStats || {};
+
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - 30);
+
+  const keys = Object.keys(stats)
+    .filter(k => new Date(k + 'T00:00:00') >= cutoff)
+    .sort((a, b) => b.localeCompare(a));
+
+  if (keys.length === 0) {
+    container.innerHTML = '<span style="color: #aaa;">За последние 30 дней записей пока нет.</span>';
+    return;
+  }
+
+  container.innerHTML = keys.map(dateKey => {
+    const row = stats[dateKey];
+    const isFull = (row.earned || 0) >= 2500;
+    return `
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #333; padding: 8px 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid ${isFull ? '#10b981' : '#3b82f6'};">
+        <span style="color: #ddd; font-weight: bold;">${formatDateRu(dateKey)}</span>
+        <span><b>${row.earned || 0}</b> монет</span>
+        <span style="color: #94a3b8;">⏱ ${formatDuration(row.activeMs)}</span>
+      </div>
+    `;
+  }).join('');
 }
