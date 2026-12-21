@@ -760,3 +760,13 @@ html, body {
 #earn-star-btn.ice-coin-1 {
   filter: sepia(1) saturate(2) hue-rotate(165deg) brightness(1.05) drop-shadow(0 0 5px rgba(56, 189, 248, 0.4));
 }
+#earn-star-btn.half-coin,
+.fake-coin-btn.half-coin {
+  width: 15%;
+  max-width: 100px;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+#earn-star-btn.gravity-coin {
+  filter: sepia(1) saturate(5) hue-rotate(235deg) brightness(1.05) drop-shadow(0 0 14px rgba(168, 85, 247, 0.9));
+  transition: transform 0.08s ease, filter 0.15s ease;
+}

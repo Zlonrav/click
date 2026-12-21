@@ -188,6 +188,103 @@ function stopIceSlide() {
   iceVy = 0;
 }
 
+let fiveCoinsAnimId = null;
+
+function stopFiveCoinsPhysics() {
+  if (fiveCoinsAnimId) {
+    cancelAnimationFrame(fiveCoinsAnimId);
+    fiveCoinsAnimId = null;
+  }
+}
+
+function startFiveCoinsPhysics(parent, mainBtn) {
+  stopFiveCoinsPhysics();
+  const fakeBtns = Array.from(document.querySelectorAll('#fake-coins-layer .fake-coin-btn'));
+  const allBtns = [mainBtn, ...fakeBtns];
+  const pad = 15;
+
+  // Создаём физические тела для каждой монеты
+  const bodies = allBtns.map(el => {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2.2 + Math.random() * 1.2; // Скорость 2.2 - 3.4 px/кадр
+    return {
+      el,
+      x: parseFloat(el.style.left) || pad,
+      y: parseFloat(el.style.top) || pad,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed
+    };
+  });
+
+  function step() {
+    // Оставляем только те монеты, которые ещё есть на экране
+    const active = bodies.filter(b => document.body.contains(b.el));
+    if (active.length <= 1) {
+      fiveCoinsAnimId = null;
+      return;
+    }
+
+    const size = active[0].el.offsetWidth || 60;
+    const radius = size / 2;
+    const maxX = Math.max(pad, parent.clientWidth - size - pad);
+    const maxY = Math.max(pad, parent.clientHeight - size - pad);
+
+    // 1. Движение и отскок от стен
+    for (const b of active) {
+      b.x += b.vx;
+      b.y += b.vy;
+
+      if (b.x <= pad) { b.x = pad; b.vx = Math.abs(b.vx); }
+      if (b.x >= maxX) { b.x = maxX; b.vx = -Math.abs(b.vx); }
+      if (b.y <= pad) { b.y = pad; b.vy = Math.abs(b.vy); }
+      if (b.y >= maxY) { b.y = maxY; b.vy = -Math.abs(b.vy); }
+    }
+
+    // 2. Упругие столкновения монет друг с другом
+    for (let i = 0; i < active.length; i++) {
+      for (let j = i + 1; j < active.length; j++) {
+        const a = active[i];
+        const b = active[j];
+        const dx = (b.x + radius) - (a.x + radius);
+        const dy = (b.y + radius) - (a.y + radius);
+        const dist = Math.hypot(dx, dy);
+        const minDist = radius * 2;
+
+        if (dist > 0 && dist < minDist) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          // Раздвигаем монеты, чтобы они не слипались
+          const overlap = (minDist - dist) / 2;
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+
+          // Обмен скоростями вдоль нормали столкновения
+          const p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (p > 0) {
+            a.vx -= p * nx;
+            a.vy -= p * ny;
+            b.vx += p * nx;
+            b.vy += p * ny;
+          }
+        }
+      }
+    }
+
+    // 3. Применяем новые координаты в DOM
+    for (const b of active) {
+      b.el.style.left = b.x + 'px';
+      b.el.style.top = b.y + 'px';
+    }
+
+    fiveCoinsAnimId = requestAnimationFrame(step);
+  }
+
+  fiveCoinsAnimId = requestAnimationFrame(step);
+}
+
 function startIceSlide() {
   stopIceSlide();
   const btn = document.getElementById('earn-star-btn');
@@ -240,6 +337,90 @@ function clearIceCoin() {
   iceHitsLeft = 0;
   const btn = document.getElementById('earn-star-btn');
   if (btn) btn.classList.remove('ice-coin-3', 'ice-coin-2', 'ice-coin-1');
+}
+
+let gravityHitsLeft = 0;
+let gravityAnimId = null;
+
+function stopGravityCoin() {
+  if (gravityAnimId) {
+    cancelAnimationFrame(gravityAnimId);
+    gravityAnimId = null;
+  }
+}
+
+function clearGravityCoin() {
+  stopGravityCoin();
+  gravityHitsLeft = 0;
+  const btn = document.getElementById('earn-star-btn');
+  if (btn) btn.classList.remove('gravity-coin');
+}
+
+function startGravityCoin() {
+  clearGravityCoin();
+  const btn = document.getElementById('earn-star-btn');
+  const parent = document.getElementById('dashboard-view');
+  if (!btn || !parent) return;
+
+  gravityHitsLeft = 3;
+  btn.classList.add('gravity-coin');
+
+  const pad = 15;
+  const size = btn.offsetWidth || 120;
+  const maxX = Math.max(pad, parent.clientWidth - size - pad);
+
+  // Старт из верхней части экрана со случайным горизонтальным импульсом
+  let x = Math.floor(pad + Math.random() * (maxX - pad));
+  let y = pad + 10;
+  let vx = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.5);
+  let vy = 0;
+  const gravity = 0.45; // Ускорение падения
+  const bounce = 0.80;  // Затухание высоты отскока
+
+  btn.style.position = 'absolute';
+  btn.style.left = x + 'px';
+  btn.style.top = y + 'px';
+
+  function step() {
+    if (gravityHitsLeft <= 0) {
+      gravityAnimId = null;
+      return;
+    }
+
+    const curMaxX = Math.max(pad, parent.clientWidth - btn.offsetWidth - pad);
+    const curMaxY = Math.max(pad, parent.clientHeight - btn.offsetHeight - pad);
+
+    vy += gravity;
+    x += vx;
+    y += vy;
+
+    // Отскок от боковых стен
+    if (x <= pad) { x = pad; vx = Math.abs(vx); }
+    if (x >= curMaxX) { x = curMaxX; vx = -Math.abs(vx); }
+
+    // Отскок от пола с затуханием, затем плавная остановка на дне
+    if (y >= curMaxY) {
+      y = curMaxY;
+      vy = -vy * bounce;
+      vx *= 0.94;
+
+      if (Math.abs(vy) < 1.5) {
+        vy = 0;
+        vx = 0;
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+        gravityAnimId = null; // Останавливаем анимацию, но монета остаётся лежать на дне
+        return;
+      }
+    }
+
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+
+    gravityAnimId = requestAnimationFrame(step);
+  }
+
+  gravityAnimId = requestAnimationFrame(step);
 }
 
 function setIceCoin(hits) {
@@ -302,18 +483,19 @@ function getRandomCoords(parent, btnSize, occupied = []) {
 }
 
 function clearFakeCoins() {
+  stopFiveCoinsPhysics();
   const layer = document.getElementById('fake-coins-layer');
   if (layer) layer.innerHTML = '';
 }
 
 function resetMainCoinStyle(btn) {
-  btn.classList.remove('mini-coin', 'red-coin', 'blue-coin', 'green-coin');
+  btn.classList.remove('mini-coin', 'half-coin', 'red-coin', 'blue-coin', 'green-coin');
   btn.style.position = '';
   btn.style.left = '';
   btn.style.top = '';
 }
 
-function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
+function renderFakeCoins(count, parent, size, occupied, vanishOnly, isHalfSize = false) {
   const layer = document.getElementById('fake-coins-layer');
   if (!layer) return;
   layer.innerHTML = '';
@@ -323,7 +505,7 @@ function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
     occupied.push(pos);
 
     const fake = document.createElement('button');
-    fake.className = 'fake-coin-btn';
+    fake.className = isHalfSize ? 'fake-coin-btn half-coin' : 'fake-coin-btn';
     fake.setAttribute('aria-label', 'Фальшивая монета');
     fake.style.position = 'absolute';
     fake.style.left = pos.x + 'px';
@@ -332,10 +514,10 @@ function renderFakeCoins(count, parent, size, occupied, vanishOnly) {
     fake.onclick = () => {
       if (earnCooldown) return;
       if (vanishOnly) {
-        addStars(1); // +1 только в режиме «5 монет» (0–499)
+        addStars(1);
         fake.remove();
       } else {
-        updateEarnButtonPosition(); // В режиме «Двойник» (2400–2499) просто меняем позиции без +1
+        updateEarnButtonPosition();
       }
       triggerCooldown();
     };
@@ -354,95 +536,207 @@ function updateEarnButtonPosition() {
   clearRedCoin();
   clearIceCoin();
 
-  // 1. Диапазон 0 - 499: с шансом 10% появляется 5 монет
+  // 1. Диапазон 0 - 499: с шансом 10% появляется 5 монет (в 50% случаев они меньше на 50% и двигаются)
   if (daily > 0 && daily <= 499) {
     if (Math.random() < 0.10) {
       resetMainCoinStyle(btn);
-      const size = btn.offsetWidth || 120;
+      const isMoving = Math.random() < 0.50;
+      if (isMoving) btn.classList.add('half-coin');
+
+      const size = btn.offsetWidth || (isMoving ? 60 : 120);
       const pos1 = getRandomCoords(parent, size);
       btn.style.position = 'absolute';
       btn.style.left = pos1.x + 'px';
       btn.style.top = pos1.y + 'px';
-      renderFakeCoins(4, parent, size, [pos1], true);
+
+      renderFakeCoins(4, parent, size, [pos1], true, isMoving);
+
+      if (isMoving) {
+        startFiveCoinsPhysics(parent, btn);
+      }
     } else {
       resetMainCoinStyle(btn);
     }
     return;
   }
 
-  // 1.5. Диапазон 500 - 999: с шансом 10% появляются 3 цветные монеты
+  // 1.5. Диапазон 500 - 999: с шансом 10% появляются 3 цветные монеты («Кликай на» или «Не кликай на»)
   if (daily >= 500 && daily <= 999) {
     if (Math.random() >= 0.10) {
       resetMainCoinStyle(btn);
       return;
     }
     resetMainCoinStyle(btn);
+
     const colors = [
-      { cls: 'red-coin', start: 'Кликай на красную!', err1: 'Красную!', err2: 'Кра-сну-ю!' },
-      { cls: 'blue-coin', start: 'Кликай на синюю!', err1: 'Синюю!', err2: 'Си-ню-ю!' },
-      { cls: 'green-coin', start: 'Кликай на зелёную!', err1: 'Зелёную!', err2: 'Зе-лё-ну-ю!' }
+      { cls: 'red-coin',   word: 'красную',  cap: 'Красную!',  syllables: 'Кра-сну-ю!' },
+      { cls: 'blue-coin',  word: 'синюю',    cap: 'Синюю!',    syllables: 'Си-ню-ю!' },
+      { cls: 'green-coin', word: 'зелёную',  cap: 'Зелёную!',  syllables: 'Зе-лё-ну-ю!' }
     ];
-    // Перемешиваем цвета случайным образом: [0] — целевая монета, [1] и [2] — ложные
     colors.sort(() => Math.random() - 0.5);
-    const target = colors[0];
+
+    const isNegative = Math.random() < 0.5; // 50% шанс на режим «Не кликай на...»
     let wrongCount = 0;
 
     const size = btn.offsetWidth || 120;
     const pos1 = getRandomCoords(parent, size);
     const occupied = [pos1];
 
-    btn.classList.add(target.cls);
-    btn.style.position = 'absolute';
-    btn.style.left = pos1.x + 'px';
-    btn.style.top = pos1.y + 'px';
+    // Функция, превращающая дополнительную монету в выигрышную
+    const makeWinningFake = (fakeBtn) => {
+      fakeBtn.onclick = () => {
+        if (earnCooldown) return;
+        addStars(1);
+        updateEarnButtonPosition();
+        triggerCooldown();
+      };
+    };
+
+    // Функция, превращающая монету в проигрышную (с подсказкой)
+    const makeLosingFake = (fakeBtn, err1, err2) => {
+      fakeBtn.onclick = () => {
+        if (earnCooldown) return;
+        wrongCount++;
+        showToast(wrongCount === 1 ? err1 : err2, 'top');
+        triggerCooldown();
+      };
+    };
 
     const layer = document.getElementById('fake-coins-layer');
-    if (layer) {
-      [colors[1], colors[2]].forEach(c => {
-        const pos = getRandomCoords(parent, size, occupied);
-        occupied.push(pos);
 
-        const fake = document.createElement('button');
-        fake.className = `fake-coin-btn ${c.cls}`;
-        fake.style.position = 'absolute';
-        fake.style.left = pos.x + 'px';
-        fake.style.top = pos.y + 'px';
+    if (!isNegative) {
+      // Обычный режим: colors[0] — целевая (основная кнопка), [1] и [2] — ложные
+      const target = colors[0];
+      btn.classList.add(target.cls);
+      btn.style.position = 'absolute';
+      btn.style.left = pos1.x + 'px';
+      btn.style.top = pos1.y + 'px';
 
-        fake.onclick = () => {
-          if (earnCooldown) return;
-          wrongCount++;
-          showToast(wrongCount === 1 ? target.err1 : target.err2, 'top');
-          triggerCooldown();
-        };
+      if (layer) {
+        [colors[1], colors[2]].forEach(c => {
+          const pos = getRandomCoords(parent, size, occupied);
+          occupied.push(pos);
+          const fake = document.createElement('button');
+          fake.className = `fake-coin-btn ${c.cls}`;
+          fake.style.position = 'absolute';
+          fake.style.left = pos.x + 'px';
+          fake.style.top = pos.y + 'px';
+          makeLosingFake(fake, target.cap, target.syllables);
+          layer.appendChild(fake);
+        });
+      }
+      showToast(`Кликай на ${target.word}!`, 'top');
+    } else {
+      // Инвертированный режим: colors[0] — запрещённая, [1] (основная кнопка) и [2] — выигрышные
+      const forbidden = colors[0];
+      btn.classList.add(colors[1].cls);
+      btn.style.position = 'absolute';
+      btn.style.left = pos1.x + 'px';
+      btn.style.top = pos1.y + 'px';
 
-        layer.appendChild(fake);
-      });
+      if (layer) {
+        // Вторая подходящая монета
+        const pos2 = getRandomCoords(parent, size, occupied);
+        occupied.push(pos2);
+        const goodFake = document.createElement('button');
+        goodFake.className = `fake-coin-btn ${colors[2].cls}`;
+        goodFake.style.position = 'absolute';
+        goodFake.style.left = pos2.x + 'px';
+        goodFake.style.top = pos2.y + 'px';
+        makeWinningFake(goodFake);
+        layer.appendChild(goodFake);
+
+        // Запрещённая монета
+        const pos3 = getRandomCoords(parent, size, occupied);
+        occupied.push(pos3);
+        const badFake = document.createElement('button');
+        badFake.className = `fake-coin-btn ${forbidden.cls}`;
+        badFake.style.position = 'absolute';
+        badFake.style.left = pos3.x + 'px';
+        badFake.style.top = pos3.y + 'px';
+        makeLosingFake(badFake, `Не ${forbidden.word}!`, `Не ${forbidden.syllables.toLowerCase()}`);
+        layer.appendChild(badFake);
+      }
+      showToast(`Не кликай на ${forbidden.word}!`, 'top');
     }
 
-    showToast(target.start, 'top');
     return;
   }
 
-  // 2. Диапазон 1000 - 1499: с шансом 10% монета уменьшается до 5% и смещается
+  // 2. Диапазон 1000 - 1499: 10% мини-монета, 10% монеты по 4 углам
   if (daily >= 1000 && daily < 1500) {
-    if (Math.random() < 0.10) {
+    const roll = Math.random();
+
+    // Вариант А (10%): Мини-монета
+    if (roll < 0.10) {
       btn.classList.add('mini-coin');
       const size = btn.offsetWidth || Math.max(18, Math.round(parent.clientWidth * 0.05));
       const pos = getRandomCoords(parent, size);
       btn.style.position = 'absolute';
       btn.style.left = pos.x + 'px';
       btn.style.top = pos.y + 'px';
-    } else {
-      resetMainCoinStyle(btn);
+      return;
     }
+
+    // Вариант Б (10%): 4 угла
+    if (roll < 0.20) {
+      resetMainCoinStyle(btn);
+      const pad = 15;
+      const size = btn.offsetWidth || 120;
+      const maxX = Math.max(pad, parent.clientWidth - size - pad);
+      const maxY = Math.max(pad, parent.clientHeight - size - pad);
+
+      const corners = [
+        { x: pad,  y: pad,  start: 'Кликай на левый верхний!',  err: 'Левый верхний!' },
+        { x: maxX, y: pad,  start: 'Кликай на правый верхний!', err: 'Правый верхний!' },
+        { x: pad,  y: maxY, start: 'Кликай на левый нижний!',   err: 'Левый нижний!' },
+        { x: maxX, y: maxY, start: 'Кликай на правый нижний!',  err: 'Правый нижний!' }
+      ];
+
+      // Перемешиваем: [0] — целевой угол, остальные 3 — ложные
+      corners.sort(() => Math.random() - 0.5);
+      const target = corners[0];
+
+      btn.style.position = 'absolute';
+      btn.style.left = target.x + 'px';
+      btn.style.top = target.y + 'px';
+
+      const layer = document.getElementById('fake-coins-layer');
+      if (layer) {
+        corners.slice(1).forEach(c => {
+          const fake = document.createElement('button');
+          fake.className = 'fake-coin-btn';
+          fake.setAttribute('aria-label', 'Монета в углу');
+          fake.style.position = 'absolute';
+          fake.style.left = c.x + 'px';
+          fake.style.top = c.y + 'px';
+
+          fake.onclick = () => {
+            if (earnCooldown) return;
+            showToast(target.err, 'top');
+            triggerCooldown();
+          };
+
+          layer.appendChild(fake);
+        });
+      }
+
+      showToast(target.start, 'top');
+      return;
+    }
+
+    resetMainCoinStyle(btn);
     return;
   }
 
-  // 2.5. Диапазон 1500 - 1999: Ледяная монета (шанс 10%, скользит по экрану, нужно 3 клика)
+  // 2.5. Диапазон 1500 - 1999: 10% «Ледяная монета», 10% «Гравитация» (прыгающий мячик)
   if (daily >= 1500 && daily < 2000) {
     resetMainCoinStyle(btn);
-    if (Math.random() < 0.10) {
+    const roll = Math.random();
+    if (roll < 0.10) {
       setIceCoin(3);
+    } else if (roll < 0.20) {
+      startGravityCoin();
     }
     return;
   }
@@ -462,15 +756,17 @@ function updateEarnButtonPosition() {
     return;
   }
 
-  // 4. Диапазон 2400 - 2499: 2 убегающие монеты (настоящая и фальшивая)
+  // 4. Диапазон 2400 - 2499: 50% «Двойник» (2 монеты), 50% «Тройник» (3 монеты, настоящая только 1)
   if (daily >= 2400 && daily < 2500) {
-    btn.classList.remove('mini-coin');
+    btn.classList.remove('mini-coin', 'half-coin');
     const size = btn.offsetWidth || 120;
     const pos1 = getRandomCoords(parent, size);
     btn.style.position = 'absolute';
     btn.style.left = pos1.x + 'px';
     btn.style.top = pos1.y + 'px';
-    renderFakeCoins(1, parent, size, [pos1], false);
+
+    const fakeCount = Math.random() < 0.50 ? 1 : 2; // 1 фейк = Двойник, 2 фейка = Тройник
+    renderFakeCoins(fakeCount, parent, size, [pos1], false);
     return;
   }
 
@@ -506,6 +802,17 @@ function handleEarnClick() {
 
   if (iceHitsLeft === 1) {
     clearIceCoin();
+  }
+
+  if (gravityHitsLeft > 1) {
+    addStars(1);
+    gravityHitsLeft -= 1;
+    triggerCooldown();
+    return;
+  }
+
+  if (gravityHitsLeft === 1) {
+    clearGravityCoin();
   }
 
   if (isRedCoin) {
