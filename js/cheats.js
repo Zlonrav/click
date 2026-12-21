@@ -44,6 +44,7 @@ const chitsHTML = `
       <option value="">-- Выберите игрока --</option>
     </select>
     <div id="cheat-daily-stats" style="display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto;"></div>
+    <button onclick="clearAllDailyStats()" class="btn-grey" style="margin-top: 10px;">🗑 Очистить всю статистику игрока</button>
   </div>
 
   <div class="card">
@@ -374,11 +375,43 @@ function renderDailyStats() {
     const row = stats[dateKey];
     const isFull = (row.earned || 0) >= 2500;
     return `
-      <div style="display: flex; justify-content: space-between; align-items: center; background: #333; padding: 8px 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid ${isFull ? '#10b981' : '#3b82f6'};">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #333; padding: 8px 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid ${isFull ? '#10b981' : '#3b82f6'};">
         <span style="color: #ddd; font-weight: bold;">${formatDateRu(dateKey)}</span>
         <span><b>${row.earned || 0}</b> монет</span>
         <span style="color: #94a3b8;">⏱ ${formatDuration(row.activeMs)}</span>
+        <button onclick="deleteDailyStatEntry('${dateKey}')" style="width: auto; padding: 4px 8px; margin: 0; font-size: 12px; background: #ef4444;" title="Удалить запись за этот день">✕</button>
       </div>
     `;
   }).join('');
+}
+
+function deleteDailyStatEntry(dateKey) {
+  const name = document.getElementById('stats-user-select')?.value;
+  if (!name) return;
+  if (!confirm(`Удалить статистику игрока "${name}" за ${formatDateRu(dateKey)}?`)) return;
+
+  const db = JSON.parse(localStorage.getItem('click_'));
+  if (db?.profiles?.[name]?.dailyStats?.[dateKey]) {
+    delete db.profiles[name].dailyStats[dateKey];
+    localStorage.setItem('click_', JSON.stringify(db));
+    renderDailyStats();
+  }
+}
+
+function clearAllDailyStats() {
+  const name = document.getElementById('stats-user-select')?.value;
+  if (!name) { alert("Сначала выберите игрока!"); return; }
+
+  const db = JSON.parse(localStorage.getItem('click_'));
+  const stats = db?.profiles?.[name]?.dailyStats;
+  if (!stats || Object.keys(stats).length === 0) {
+    alert("У этого игрока статистика уже пуста.");
+    return;
+  }
+
+  if (!confirm(`Удалить ВСЮ статистику за 30 дней у игрока "${name}"?`)) return;
+
+  db.profiles[name].dailyStats = {};
+  localStorage.setItem('click_', JSON.stringify(db));
+  renderDailyStats();
 }
